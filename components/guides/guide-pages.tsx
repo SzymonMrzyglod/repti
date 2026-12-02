@@ -19,6 +19,7 @@ import {
 import { useLocale } from "@/lib/locale-context";
 import { localizedText, type Localized } from "@/lib/localized";
 import { getTranslations } from "@/lib/translations";
+import { sanityImageSrcSet } from "@/lib/sanity-image";
 import {
   consumeGuidesListScrollRestore,
   saveGuidesListScrollPosition,
@@ -391,16 +392,20 @@ export function GuidesPage({ guides }: { guides: Guide[] }) {
                   saveGuidesListScrollPosition(window.scrollY)
                 }
               >
-                <img
-                  src={
-                    guide.imageUrl ||
-                    fallbackImages[index % fallbackImages.length]
-                  }
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
-                />
+                <div className="relative overflow-hidden">
+                  <img
+                    src={
+                      guide.imageUrl ||
+                      fallbackImages[index % fallbackImages.length]
+                    }
+                    srcSet={sanityImageSrcSet(guide.imageUrl, [320, 480, 640, 1000])}
+                    sizes={guide.imageUrl ? "(max-width: 800px) 31vw, (max-width: 1378px) 17vw, 232px" : undefined}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
+                  />
+                </div>
                 <div className="flex min-w-0 flex-col items-start p-7 max-[800px]:p-5">
                   <p className="font-mono text-[11px] min-[701px]:text-[12px] uppercase tracking-[0.06em] min-[701px]:tracking-[0.12em] opacity-60">
                     {guide.speciesName

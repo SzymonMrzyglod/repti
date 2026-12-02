@@ -1,6 +1,7 @@
 import { PortableText, type PortableTextComponents } from "@portabletext/react";
 import type { PortableTextBlock } from "@portabletext/types";
 import type { ReactNode } from "react";
+import { sanityImageDimensions, sanityImageSrcSet } from "@/lib/sanity-image";
 
 type RichImageBlock = {
   _key: string;
@@ -8,6 +9,7 @@ type RichImageBlock = {
   assetUrl?: string;
   asset?: { _ref?: string };
   alt?: string;
+  decorative?: boolean;
   layout?: "full" | "left" | "right";
 };
 
@@ -112,6 +114,8 @@ const components: PortableTextComponents<RichTextBlock> = {
       if (!imageUrl) return null;
 
       const layout = value.layout ?? "full";
+      const dimensions = sanityImageDimensions(imageUrl);
+      const alt = value.decorative ? "" : value.alt || "";
       return (
         <figure
           className={
@@ -124,14 +128,18 @@ const components: PortableTextComponents<RichTextBlock> = {
         >
           <img
             src={imageUrl}
-            alt={value.alt || ""}
+            srcSet={sanityImageSrcSet(imageUrl, [480, 800, 1200, 1800])}
+            sizes={layout === "full" ? "(max-width: 1066px) 90vw, 960px" : "(max-width: 640px) 85vw, (max-width: 1066px) 45vw, 480px"}
+            width={dimensions?.width}
+            height={dimensions?.height}
+            alt={alt}
             loading="lazy"
             decoding="async"
-            className="block max-h-[680px] w-full object-cover"
+            className="block h-auto max-h-[680px] w-full object-cover"
           />
-          {value.alt && (
+          {alt && (
             <figcaption className="mt-[10px] text-[14px] min-[701px]:text-[16px] leading-[1.5] text-muted">
-              {value.alt}
+              {alt}
             </figcaption>
           )}
         </figure>

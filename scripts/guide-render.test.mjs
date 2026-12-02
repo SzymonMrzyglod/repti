@@ -36,6 +36,8 @@ const guide = {
 let server;
 let renderGuide;
 let renderHome;
+let sanityImageSrcSet;
+let sanityHeroSizes;
 before(async () => {
   server = await createServer({
     configFile: false,
@@ -47,6 +49,7 @@ before(async () => {
   });
   ({ renderGuide } = await server.ssrLoadModule("/scripts/render-guide.tsx"));
   ({ renderHome } = await server.ssrLoadModule("/scripts/render-home.tsx"));
+  ({ sanityImageSrcSet, sanityHeroSizes } = await server.ssrLoadModule("/lib/sanity-image.ts"));
 });
 after(async () => {
   await server?.close();
@@ -78,11 +81,14 @@ test("missing root element fails the build instead of publishing an empty guide"
 test("homepage metadata uses published CMS values and escapes HTML", () => {
   const homeTemplate = template.replace("</head>", `<meta property="og:title" content="Old" />
 <meta property="og:description" content="Old" />
+<meta property="og:image" content="old.jpg" />
 <meta name="twitter:title" content="Old" />
-<meta name="twitter:description" content="Old" /></head>`);
+<meta name="twitter:description" content="Old" />
+<meta name="twitter:image" content="old.jpg" /></head>`);
   const html = withHomeMeta(homeTemplate, {
     seoTitle: { pl: "Gekony & węże" },
     seoDescription: { pl: "Hodowla na Śląsku" },
+    heroImageUrl: "https://cdn.sanity.io/image.jpg?w=2200&q=84",
   });
   assert.match(html, /<title>Gekony &amp; węże<\/title>/);
   assert.match(html, /property="og:title" content="Gekony &amp; węże"/);
@@ -90,7 +96,48 @@ test("homepage metadata uses published CMS values and escapes HTML", () => {
   assert.match(html, /name="description" content="Hodowla na Śląsku"/);
   assert.match(html, /property="og:description" content="Hodowla na Śląsku"/);
   assert.match(html, /name="twitter:description" content="Hodowla na Śląsku"/);
+  assert.match(html, /property="og:image" content="https:\/\/cdn\.sanity\.io\/image\.jpg\?w=2200&amp;q=84"/);
+  assert.match(html, /name="twitter:image" content="https:\/\/cdn\.sanity\.io\/image\.jpg\?w=2200&amp;q=84"/);
   assert.equal(withHomeMeta(homeTemplate, null), homeTemplate);
+});
+
+test("responsive Sanity variants preserve parameters and never exceed the source width", () => {
+  const srcSet = sanityImageSrcSet(
+    "https://cdn.sanity.io/images/project/production/abc-800x600.jpg?auto=format&fit=max&w=1800&q=85",
+    [480, 800, 1200, 1800],
+  );
+  assert.equal(srcSet, [
+    "https://cdn.sanity.io/images/project/production/abc-800x600.jpg?auto=format&fit=max&w=480&q=85 480w",
+    "https://cdn.sanity.io/images/project/production/abc-800x600.jpg?auto=format&fit=max&w=800&q=85 800w",
+  ].join(", "));
+  assert.equal(sanityImageSrcSet("/images/hero-gecko.webp", [480, 800]), undefined);
+  assert.equal(sanityImageSrcSet("https://example.com/image.jpg", [480, 800]), undefined);
+  assert.equal(sanityHeroSizes("https://cdn.sanity.io/images/p/d/abc-2000x1000.jpg"), "max(100vw, 200svh, 1200px)");
+  assert.equal(sanityHeroSizes("https://example.com/image.jpg"), "100vw");
+});
+
+test("homepage uses localized CMS alt text without misdescribing missing alt text", () => {
+  const image = "https://cdn.sanity.io/images/project/production/abc-2000x1000.jpg?auto=format&fit=max&w=2200&q=84";
+  const render = (settings) => renderHomePage(template, { settings, reptiles: [] }, renderHome, []);
+  const html = render({ heroImageUrl: image, heroImageAlt: { pl: "Wąż na gałęzi" }, careImageUrl: image });
+  assert.match(html, /<img[^>]*srcSet="[^"]*w=640[^"]*"[^>]*alt="Wąż na gałęzi"/);
+  assert.match(html, /<img[^>]*alt=""[^>]*aria-hidden="true"[^>]*loading="lazy"/);
+  assert.match(render({ heroImageUrl: image }), /<img[^>]*alt=""/);
+  assert.match(render({}), /<img[^>]*alt="Gekon orzęsiony na gałęzi w tropikalnym terrarium"/);
+});
+
+test("decorative guide images are hidden while informative ones retain alt text", () => {
+  const imageUrl = "https://cdn.sanity.io/images/project/production/abc-1200x800.jpg?auto=format&fit=max&w=1800&q=85";
+  const html = renderGuidePage(template, {
+    ...guide,
+    body: [
+      { _key: "informative", _type: "image", assetUrl: imageUrl, alt: "Gekon" },
+      { _key: "decorative", _type: "image", assetUrl: imageUrl, alt: "Unused caption", decorative: true },
+    ],
+  }, renderGuide);
+  assert.match(html, /<img[^>]*width="1200"[^>]*height="800"[^>]*alt="Gekon"/);
+  assert.match(html, /<img[^>]*alt=""/);
+  assert.doesNotMatch(html, /<figcaption[^>]*>Unused caption<\/figcaption>/);
 });
 
 test("homepage renders CMS content, animal links and a safe snapshot", () => {

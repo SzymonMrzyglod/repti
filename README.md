@@ -33,8 +33,8 @@ JavaScript, interactive controls such as filters, language selection and the
 contact form do not work; contact details and guide links remain available.
 A build fails if Sanity cannot be reached, rather than deploying an incomplete site.
 
-The homepage SEO title and description are editable in the CMS; the build
-includes the published Polish values in the initial HTML. Publishing changes
+The homepage SEO title, description and hero image are editable in the CMS;
+the build includes the published Polish metadata and image in the initial HTML. Publishing changes
 in the CMS does not rebuild the site automatically. Run the GitHub Pages
 deployment workflow after changes to update HTML snapshots, metadata and the
 sitemap. The prerendered content is not a
@@ -58,3 +58,9 @@ pnpm cms:deploy
 ```
 
 The CMS is available at [o-ty-gadzie-cms-v2.sanity.studio](https://o-ty-gadzie-cms-v2.sanity.studio/).
+
+In **Site settings → Hero image**, add Polish and English alt text describing
+the selected image. Without it, the image is treated as decorative. For images
+inside guides, add alt text for meaningful content or mark them as decorative.
+Studio warns when an image description is missing; existing content is not
+blocked from publishing. Deploy the Studio after schema changes.

@@ -128,6 +128,7 @@ async function writePage(outDir, route, html) {
 export function withHomeMeta(template, settings) {
   const title = pick(settings?.seoTitle);
   const description = pick(settings?.seoDescription);
+  const image = settings?.heroImageUrl;
   const fallbackTitle = template.match(/<title>([\s\S]*?)<\/title>/)?.[1];
   const fallbackDescription = template.match(/<meta name="description" content="([^"]*)"\s*\/?>/)?.[1];
   if (!fallbackTitle || !fallbackDescription) {
@@ -143,6 +144,10 @@ export function withHomeMeta(template, settings) {
       [/<meta name="description" content="[^"]*"\s*\/?>/, `<meta name="description" content="${escapeHtml(description)}" />`],
       [/<meta property="og:description" content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${escapeHtml(description)}" />`],
       [/<meta name="twitter:description" content="[^"]*"\s*\/?>/, `<meta name="twitter:description" content="${escapeHtml(description)}" />`],
+    ] : []),
+    ...(image ? [
+      [/<meta property="og:image" content="[^"]*"\s*\/?>/, `<meta property="og:image" content="${escapeHtml(image)}" />`],
+      [/<meta name="twitter:image" content="[^"]*"\s*\/?>/, `<meta name="twitter:image" content="${escapeHtml(image)}" />`],
     ] : []),
   ];
   return replacements.reduce((html, [pattern, replacement]) => html.replace(pattern, () => replacement), template);

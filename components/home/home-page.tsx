@@ -14,6 +14,7 @@ import { useLocale } from "@/lib/locale-context";
 import { getTranslations } from "@/lib/translations";
 import { saveHomeViewState } from "@/lib/home-view-state";
 import { localizedText, type Localized } from "@/lib/localized";
+import { sanityHeroSizes, sanityImageSrcSet } from "@/lib/sanity-image";
 
 type Animal = {
   id: string;
@@ -34,6 +35,7 @@ type SiteSettings = {
   brandName?: string;
   logoUrl?: string;
   heroImageUrl?: string;
+  heroImageAlt?: Localized;
   careImageUrl?: string;
   heroEyebrow?: Localized;
   heroTitle?: Localized;
@@ -152,7 +154,9 @@ export default function HomePage({
       >
         <img
           src={settings?.heroImageUrl || "/images/hero-gecko.webp"}
-          alt={translations.home.heroAlt}
+          srcSet={sanityImageSrcSet(settings?.heroImageUrl, [640, 960, 1280, 1800, 2200])}
+          sizes={settings?.heroImageUrl ? sanityHeroSizes(settings.heroImageUrl) : undefined}
+          alt={settings?.heroImageUrl ? localizedText(settings.heroImageAlt, locale) : translations.home.heroAlt}
           className="absolute inset-0 h-full w-full object-cover object-[center_37%] saturate-[0.82] max-[700px]:object-[62%_center]"
           fetchPriority="high"
           decoding="async"
@@ -331,8 +335,11 @@ export default function HomePage({
       <section className="relative flex min-h-[580px] items-center overflow-hidden bg-forest text-ivory" id="care">
         <img
           src={settings?.careImageUrl || "/images/hero-gecko.webp"}
+          srcSet={sanityImageSrcSet(settings?.careImageUrl, [640, 960, 1280, 1800, 2200])}
+          sizes={settings?.careImageUrl ? "100vw" : undefined}
           alt=""
           aria-hidden="true"
+          loading="lazy"
           className="absolute inset-0 h-full w-full object-cover object-[center_49%]"
         />
         <div

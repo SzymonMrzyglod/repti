@@ -95,7 +95,23 @@ const guideBodyMembers = [
     title: "Image",
     options: { hotspot: true },
     fields: [
-      defineField({ name: "alt", title: "Alt text", type: "string" }),
+      defineField({
+        name: "alt",
+        title: "Alt text",
+        type: "string",
+        description: "Describe the information in the image. Leave empty only for decorative images.",
+        validation: (rule) => rule.custom((value, context) => {
+          const parent = context.parent as { decorative?: boolean } | undefined;
+          return parent?.decorative || value?.trim() ? true : "Add alt text or mark the image as decorative.";
+        }).warning(),
+      }),
+      defineField({
+        name: "decorative",
+        title: "Decorative image",
+        type: "boolean",
+        description: "Use for images that do not add information to the text.",
+        initialValue: false,
+      }),
       defineField({
         name: "layout",
         title: "Placement",
@@ -293,7 +309,24 @@ const siteSettings = defineType({
       title: "Hero text",
       type: "localizedText",
     }),
-    defineField({ name: "heroImage", title: "Hero image", type: "image" }),
+    defineField({
+      name: "heroImage",
+      title: "Hero image",
+      type: "image",
+      fields: [
+        defineField({
+          name: "alt",
+          title: "Alt text",
+          type: "localizedString",
+          description: "Describe the image in Polish and English. Without a description it is treated as decorative.",
+          validation: (rule) => rule.custom((value) => {
+            if (!value || typeof value !== "object") return "Add alt text in Polish and English.";
+            const alt = value as { pl?: string; en?: string };
+            return alt.pl?.trim() && alt.en?.trim() ? true : "Add alt text in Polish and English.";
+          }).warning(),
+        }),
+      ],
+    }),
     defineField({
       name: "historyEyebrow",
       title: "History eyebrow",
