@@ -40,7 +40,7 @@ import {
   siteSettingsQuery,
 } from "@/lib/sanity";
 import { getTranslations } from "@/lib/translations";
-import { SITE_NAME, absoluteUrl, truncate } from "@/lib/seo";
+import { DEFAULT_OG_IMAGE, SITE_NAME, absoluteUrl, truncate } from "@/lib/seo";
 import { getHomeViewState } from "@/lib/home-view-state";
 import { localizedRichTextPlainText } from "@/components/ui/rich-text";
 import {
@@ -143,7 +143,7 @@ function HomeRoute() {
             : "O ty gadzie! — responsible breeding of crested geckos and corn snakes in Jastrzębie-Zdrój, Poland. Healthy animals, reliable care knowledge and support.")
         }
         path="/"
-        image={data.settings?.heroImageUrl}
+        image={data.settings?.heroImageUrl || DEFAULT_OG_IMAGE}
       />
       {refreshFailed && (
         <p role="alert" className="fixed inset-x-0 bottom-0 z-[60] m-0 bg-ivory px-[5vw] py-3 text-ink shadow-lg">

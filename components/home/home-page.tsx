@@ -34,6 +34,7 @@ type SiteSettings = {
   brandName?: string;
   logoUrl?: string;
   heroImageUrl?: string;
+  careImageUrl?: string;
   heroEyebrow?: Localized;
   heroTitle?: Localized;
   heroText?: Localized;
@@ -327,8 +328,18 @@ export default function HomePage({
         </span>
       </section>
 
-      <section className="relative flex min-h-[580px] items-center bg-[linear-gradient(90deg,rgba(15,34,24,0.94),rgba(15,34,24,0.7)),url('/images/hero-gecko.webp')] bg-cover bg-[center_49%] text-ivory" id="care">
-        <div className="max-w-[820px] px-[11vw] py-20 max-[700px]:px-[7vw]">
+      <section className="relative flex min-h-[580px] items-center overflow-hidden bg-forest text-ivory" id="care">
+        <img
+          src={settings?.careImageUrl || "/images/hero-gecko.webp"}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover object-[center_49%]"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[linear-gradient(90deg,rgba(15,34,24,0.94),rgba(15,34,24,0.7))]"
+        />
+        <div className="relative z-[1] max-w-[820px] px-[11vw] py-20 max-[700px]:px-[7vw]">
           <Eyebrow>
             {localizedText(
               settings?.careEyebrow,
@@ -354,7 +365,7 @@ export default function HomePage({
             {translations.home.guidesLink} <ArrowUpRight size={16} />
           </Link>
         </div>
-        <span className={sectionNumberPositionClassName}>
+        <span className={`${sectionNumberPositionClassName} z-[1]`}>
           <SectionNumber number="04" />
         </span>
       </section>

@@ -363,6 +363,11 @@ const siteSettings = defineType({
       type: "localizedText",
     }),
     defineField({
+      name: "careImage",
+      title: "Care section image",
+      type: "image",
+    }),
+    defineField({
       name: "footerText",
       title: "Footer text",
       type: "localizedText",
