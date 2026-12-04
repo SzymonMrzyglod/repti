@@ -179,6 +179,8 @@ const guideBodyMembers = [
   defineArrayMember({
     type: "image",
     title: "Image",
+    description:
+      "Zdjęcia w treści: preferowany poziomy kadr 4:3 lub 3:2; dla zdjęcia pełnej szerokości przygotuj co najmniej 1600 px szerokości. Kadr pozostaje naturalny, bez przycinania.",
     options: { hotspot: true },
     fields: [
       defineField({
@@ -276,12 +278,20 @@ const reptile = defineType({
     }),
     defineField({ name: "price", title: "Price", type: "string" }),
     defineField({ name: "featured", title: "Featured", type: "boolean" }),
-    defineField({ name: "image", title: "Cover image", type: "image" }),
+    defineField({
+      name: "image",
+      title: "Cover image",
+      type: "image",
+      description:
+        "Zdjęcie okładkowe i galeria są wyświetlane w kadrze 4:3. Przygotuj zdjęcia poziome, najlepiej co najmniej 1200 × 900 px; zwierzę umieść centralnie, bo krawędzie mogą zostać przycięte.",
+    }),
     defineField({
       name: "gallery",
       title: "Photo gallery",
       type: "array",
       of: [{ type: "image", options: { hotspot: true } }],
+      description:
+        "Preferowany poziomy kadr 4:3 (co najmniej 1200 × 900 px). Zdjęcia są przycinane do proporcji 4:3, więc zostaw margines wokół zwierzęcia.",
     }),
     defineField({ name: "order", title: "Order", type: "number" }),
   ],
@@ -299,7 +309,13 @@ const guide = defineType({
   title: "Guide",
   type: "document",
   fields: [
-    defineField({ name: "title", title: "Title", type: "localizedString" }),
+    defineField({
+      name: "title",
+      title: "Title",
+      type: "localizedString",
+      description:
+        "Po opublikowaniu lub zmianie poradnika uruchom GitHub Actions → Deploy Vite site to GitHub Pages → Run workflow na gałęzi main. Build generuje statyczną stronę i aktualizuje plik sitemap.xml.",
+    }),
     defineField({
       name: "slug",
       title: "Slug",
@@ -325,7 +341,7 @@ const guide = defineType({
       title: "Body",
       type: "array",
       description:
-        "Write and format the guide here. Add links from the text toolbar and insert images as blocks between paragraphs.",
+        "Wpisz i sformatuj tu poradnik. Dodawaj linki z paska narzędzi, a zdjęcia wstawiaj jako bloki między akapitami. Po publikacji lub zmianie uruchom workflow opisany przy polu Title.",
       of: guideBodyMembers,
     }),
     defineField({
@@ -336,7 +352,13 @@ const guide = defineType({
         "Write and format the English guide here. Add links from the text toolbar and insert images as blocks between paragraphs.",
       of: guideBodyMembers,
     }),
-    defineField({ name: "image", title: "Image", type: "image" }),
+    defineField({
+      name: "image",
+      title: "Image",
+      type: "image",
+      description:
+        "Okładka poradnika: preferowany kadr pionowy 4:5 (np. 1200 × 1500 px). Karty przycinają zdjęcie zależnie od ekranu, więc główny obiekt umieść centralnie.",
+    }),
     defineField({ name: "order", title: "Order", type: "number" }),
   ],
   preview: {
@@ -371,7 +393,14 @@ const siteSettings = defineType({
       type: "string",
       group: "home",
     }),
-    defineField({ name: "logo", title: "Logo", type: "image", group: "home" }),
+    defineField({
+      name: "logo",
+      title: "Logo",
+      type: "image",
+      group: "home",
+      description:
+        "Preferowany plik kwadratowy 1:1, np. 512 × 512 px; najlepiej PNG z przezroczystym tłem lub SVG.",
+    }),
     defineField({
       name: "heroEyebrow",
       title: "Hero eyebrow",
@@ -395,6 +424,8 @@ const siteSettings = defineType({
       title: "Hero image",
       type: "image",
       group: "home",
+      description:
+        "Tło na całą szerokość ekranu: poziomy kadr 16:9 lub szerszy, najlepiej co najmniej 2200 × 1240 px. Tekst leży po lewej, więc zostaw tam spokojne miejsce; ważny obiekt trzymaj blisko środka lub po prawej. Na telefonie kadr jest mocno przycinany.",
       fields: [
         defineField({
           name: "alt",
@@ -415,7 +446,7 @@ const siteSettings = defineType({
       type: "image",
       group: "geckos",
       description:
-        "Used only as the background image on the crested gecko landing page and its homepage tile. Leave empty to use the plain background.",
+        "Tło strony gekonów i kafelka na stronie głównej. Preferowany poziomy kadr 16:9 (co najmniej 2200 × 1240 px); zostaw spokojniejsze miejsce po lewej pod tekst, a ważny obiekt umieść centralnie lub po prawej. Zdjęcie jest przycinane zależnie od ekranu.",
     }),
     defineField({
       name: "cornSnakeLandingImage",
@@ -423,7 +454,7 @@ const siteSettings = defineType({
       type: "image",
       group: "cornSnakes",
       description:
-        "Used only as the background image on the corn snake landing page and its homepage tile. Leave empty to use the plain background.",
+        "Tło strony węży i kafelka na stronie głównej. Preferowany poziomy kadr 16:9 (co najmniej 2200 × 1240 px); zostaw spokojniejsze miejsce po lewej pod tekst, a ważny obiekt umieść centralnie lub po prawej. Zdjęcie jest przycinane zależnie od ekranu.",
     }),
     defineField({
       name: "geckoLandingPage",
@@ -502,6 +533,8 @@ const siteSettings = defineType({
       title: "Care section image",
       type: "image",
       group: "home",
+      description:
+        "Szerokie tło sekcji opieki: poziomy kadr 16:9 lub 2:1, najlepiej co najmniej 2200 × 1240 px. Tekst zakrywa lewą część zdjęcia, więc główny obiekt umieść centralnie lub po prawej.",
     }),
     defineField({
       name: "seoTitle",

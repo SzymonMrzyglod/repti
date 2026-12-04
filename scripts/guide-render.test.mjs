@@ -5,7 +5,9 @@ import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 import react from "@vitejs/plugin-react";
 import {
+  renderAnimalPage,
   renderGuidePage,
+  renderGuidesPage,
   renderHomePage,
   renderSpeciesPage,
   renderSpeciesRedirectPage,
@@ -41,6 +43,8 @@ const guide = {
 
 let server;
 let renderGuide;
+let renderGuides;
+let renderAnimal;
 let renderHome;
 let renderSpecies;
 let sanityImageSrcSet;
@@ -56,6 +60,8 @@ before(async () => {
     appType: "custom",
   });
   ({ renderGuide } = await server.ssrLoadModule("/scripts/render-guide.tsx"));
+  ({ renderGuides } = await server.ssrLoadModule("/scripts/render-guides.tsx"));
+  ({ renderAnimal } = await server.ssrLoadModule("/scripts/render-animal.tsx"));
   ({ renderHome } = await server.ssrLoadModule("/scripts/render-home.tsx"));
   ({ renderSpecies } = await server.ssrLoadModule("/scripts/render-species.tsx"));
   ({ sanityImageSrcSet, sanityHeroSizes } = await server.ssrLoadModule("/lib/sanity-image.ts"));
@@ -78,10 +84,72 @@ test("guide HTML contains the actual formatted article and safe snapshot", () =>
   assert.match(article, /<li[^>]*>Lista<\/li>/);
   assert.match(article, /<img[^>]*alt="Gekon"/);
   assert.match(article, /&lt;\/script&gt;/);
+  const structuredData = html.match(
+    /<script id="page-jsonld" type="application\/ld\+json">([\s\S]*?)<\/script>/,
+  );
+  assert.ok(structuredData);
+  assert.equal(JSON.parse(structuredData[1])["@type"], "Article");
   const snapshot = html.match(/<script id="guide-snapshot" type="application\/json">([\s\S]*?)<\/script>/);
   assert.ok(snapshot);
   assert.deepEqual(JSON.parse(snapshot[1]), guide);
   assert.doesNotMatch(snapshot[1], /<\/script>/i);
+});
+
+test("guide list is server-rendered with a compact hydration snapshot", () => {
+  const guides = [
+    {
+      _id: "guide-list-test",
+      title: { pl: "Wskazówki dla gekona" },
+      excerpt: { pl: "Jak przygotować terrarium." },
+      speciesId: "gecko-species",
+      speciesName: { pl: "Gekon orzęsiony" },
+      imageUrl: "https://example.com/gecko-guide.jpg",
+    },
+  ];
+  const html = renderGuidesPage(template, guides, renderGuides);
+  const [page] = html.split('<script id="guides-snapshot"');
+  assert.match(page, /<h1[^>]*>Poradniki dla/);
+  assert.match(page, /Wskazówki dla gekona/);
+  assert.match(page, /Jak przygotować terrarium\./);
+  const snapshot = html.match(
+    /<script id="guides-snapshot" type="application\/json">([\s\S]*?)<\/script>/,
+  );
+  assert.ok(snapshot);
+  assert.deepEqual(JSON.parse(snapshot[1]), guides);
+});
+
+test("animal profile is server-rendered with Product structured data", () => {
+  const animal = {
+    _id: "animal-test",
+    name: { pl: "Gekon testowy" },
+    species: "Gekon orzęsiony",
+    speciesLatinName: "Correlophus ciliatus",
+    latinName: "Correlophus ciliatus",
+    morph: { pl: "Lilly White" },
+    sex: { pl: "Samiec" },
+    weight: "10g",
+    status: "available",
+    description: { pl: "Opis gekona." },
+    price: "250 zł",
+    imageUrl: "https://example.com/gecko.jpg?auto=format&fit=max&w=1800&q=85",
+    galleryUrls: ["https://example.com/gecko-gallery.jpg"],
+  };
+  const html = renderAnimalPage(template, animal, renderAnimal);
+  const [page] = html.split('<script id="animal-snapshot"');
+  assert.match(page, /<h1[^>]*>Gekon testowy<\/h1>/);
+  assert.match(page, /<meta name="description" content="Opis gekona\."/);
+  const structuredData = html.match(
+    /<script id="page-jsonld" type="application\/ld\+json">([\s\S]*?)<\/script>/,
+  );
+  assert.ok(structuredData);
+  const product = JSON.parse(structuredData[1]);
+  assert.equal(product["@type"], "Product");
+  assert.equal(product.offers.price, 250);
+  const snapshot = html.match(
+    /<script id="animal-snapshot" type="application\/json">([\s\S]*?)<\/script>/,
+  );
+  assert.ok(snapshot);
+  assert.equal(JSON.parse(snapshot[1])._id, animal._id);
 });
 
 test("guide detail returns to its originating species page", () => {

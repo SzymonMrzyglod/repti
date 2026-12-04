@@ -150,7 +150,7 @@ export default function HomePage({
   return (
     <main className="overflow-x-clip">
       <section
-        className="relative flex min-h-[max(600px,100svh)] flex-col justify-center bg-[#16251c] text-[#f3f1e8] max-[700px]:justify-center"
+        className="relative flex min-h-[max(600px,100svh)] flex-col bg-[#16251c] pb-16 text-[#f3f1e8]"
         id="start"
       >
         <img
@@ -170,7 +170,7 @@ export default function HomePage({
           brandName={settings?.brandName}
           logoUrl={settings?.logoUrl}
         />
-        <div className="home-hero__content relative z-[1] max-w-[720px] px-[5.5vw] pt-[150px] max-[700px]:flex max-[700px]:flex-1 max-[700px]:flex-col max-[700px]:justify-center pb-[60px] min-[2000px]:max-w-[1120px] max-[900px]:max-w-[650px] max-[700px]:px-[6vw] max-[700px]:pt-[110px] max-[700px]:pb-[48px]">
+        <div className="home-hero__content relative z-[1] flex flex-1 flex-col justify-center max-w-[720px] px-[5.5vw] pt-[150px] min-[2000px]:max-w-[1120px] max-[900px]:max-w-[650px] max-[700px]:px-[6vw] max-[700px]:pt-[110px]">
           <Eyebrow>
             {localizedText(
               settings?.heroEyebrow,
@@ -192,36 +192,36 @@ export default function HomePage({
               translations.home.heroText,
             )}
           </p>
-          <div className="home-hero__actions flex items-center justify-between gap-4">
-            <a href="#animals" className={outlineButtonClassName}>
-              <span className="max-[700px]:hidden">{translations.home.discoverAnimals}</span>
-              <span className="min-[701px]:hidden">{translations.home.discoverAnimalsShort}</span>
-              <ArrowRight size={16} />
-            </a>
-            <a
-              href="#philosophy"
-              aria-label={translations.home.scrollToDiscover}
-              className="inline-flex text-ivory/35 transition-colors duration-300 hover:text-gold min-[701px]:hidden motion-reduce:transition-none"
-            >
-              <ArrowDown size={18} strokeWidth={1.5} className="motion-safe:animate-bounce" aria-hidden="true" />
-            </a>
-            <a
-              href="#philosophy"
-              aria-label={translations.home.scrollToDiscover}
-              className="group relative hidden items-center text-ivory/35 drop-shadow-[0_1px_5px_rgba(0,0,0,0.8)] transition-colors duration-300 hover:text-gold motion-reduce:transition-none min-[701px]:inline-flex"
-            >
-              <span
-                aria-hidden="true"
-                className="absolute bottom-full left-1/2 mb-1 h-5 w-px bg-gradient-to-b from-transparent to-current"
-              />
-              <ArrowDown
-                size={18}
-                strokeWidth={1.5}
-                className="motion-safe:animate-bounce"
-                aria-hidden="true"
-              />
-            </a>
-          </div>
+        </div>
+        <div className="home-hero__actions relative z-[1] mx-auto flex w-[89vw] items-center justify-between gap-4 max-[700px]:w-[88vw]">
+          <a href="#animals" className={outlineButtonClassName}>
+            <span className="max-[700px]:hidden">{translations.home.discoverAnimals}</span>
+            <span className="min-[701px]:hidden">{translations.home.discoverAnimalsShort}</span>
+            <ArrowRight size={16} />
+          </a>
+          <a
+            href="#philosophy"
+            aria-label={translations.home.scrollToDiscover}
+            className="inline-flex text-ivory/35 transition-colors duration-300 hover:text-gold min-[701px]:hidden motion-reduce:transition-none"
+          >
+            <ArrowDown size={18} strokeWidth={1.5} className="motion-safe:animate-bounce" aria-hidden="true" />
+          </a>
+          <a
+            href="#philosophy"
+            aria-label={translations.home.scrollToDiscover}
+            className="group relative hidden items-center text-ivory/35 drop-shadow-[0_1px_5px_rgba(0,0,0,0.8)] transition-colors duration-300 hover:text-gold motion-reduce:transition-none min-[701px]:inline-flex"
+          >
+            <span
+              aria-hidden="true"
+              className="absolute bottom-full left-1/2 mb-1 h-5 w-px bg-gradient-to-b from-transparent to-current"
+            />
+            <ArrowDown
+              size={18}
+              strokeWidth={1.5}
+              className="motion-safe:animate-bounce"
+              aria-hidden="true"
+            />
+          </a>
         </div>
       </section>
 

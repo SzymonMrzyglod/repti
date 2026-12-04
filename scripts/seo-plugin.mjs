@@ -12,7 +12,14 @@ const SANITY_API =
 const query = `{
   "settings": ${siteSettingsQuery},
   "homeReptiles": ${reptilesQuery},
-  "reptiles": *[_type == "reptile"]{_id, name, morph, description, "species": species->name.pl, "image": coalesce(image.asset->url, gallery[0].asset->url), _updatedAt},
+  "reptiles": *[_type == "reptile"]{
+    _id, name{pl, en}, "species": species->name.pl, "speciesLatinName": species->latinName,
+    latinName, morph{pl, en}, sex{pl, en}, weight, status, description{pl, en}, price, featured,
+    "image": coalesce(image.asset->url, gallery[0].asset->url),
+    "imageUrl": coalesce(image.asset->url + "?auto=format&fit=max&w=1800&q=85", gallery[0].asset->url + "?auto=format&fit=max&w=1800&q=85"),
+    "galleryUrls": gallery[]{"url": asset->url + "?auto=format&fit=max&w=1800&q=85"}[].url,
+    _updatedAt
+  },
   "guides": *[_type == "guide"] | order(order asc, _createdAt desc){
     _id, title{pl, en}, excerpt{pl, en}, "category": categoryRef->name,
     "categoryId": categoryRef._ref, "speciesId": species._ref, "speciesName": species->name,
@@ -174,6 +181,48 @@ export function renderGuidePage(template, guide, renderGuide) {
   );
 }
 
+export function renderGuidesPage(template, guides, renderGuides) {
+  const root = '<div id="root"></div>';
+  if (!template.includes(root)) {
+    throw new Error("[seo] Cannot render guide list: root element not found in HTML template");
+  }
+  const snapshot = JSON.stringify(guides).replace(/</g, "\\u003c");
+  return withMeta(template, {
+    title: `Poradniki o opiece nad gadami | ${SITE_NAME}`,
+    description:
+      "Poradniki hodowcy: terrarium, żywienie i pierwsze dni gekona orzęsionego oraz węża zbożowego w nowym domu.",
+    url: `${SITE_URL}/guides/`,
+  }).replace(
+    root,
+    `<div id="root">${renderGuides(guides)}</div>\n    <script id="guides-snapshot" type="application/json">${snapshot}</script>`,
+  );
+}
+
+export function renderAnimalPage(template, animal, renderAnimal) {
+  const root = '<div id="root"></div>';
+  if (!template.includes(root)) {
+    throw new Error("[seo] Cannot render animal: root element not found in HTML template");
+  }
+  const name = pick(animal.name);
+  const morph = pick(animal.morph);
+  const title = [name, morph].filter(Boolean).join(" — ") || SITE_NAME;
+  const description =
+    truncate(pick(animal.description)) ||
+    [name, morph, animal.species, animal.latinName].filter(Boolean).join(", ");
+  const url = `${SITE_URL}/animal/${animal._id}/`;
+  const snapshot = JSON.stringify(animal).replace(/</g, "\\u003c");
+
+  return withMeta(template, {
+    title: `${title} | ${SITE_NAME}`,
+    description,
+    url,
+    image: animal.image && `${animal.image}?auto=format&fit=max&w=1200&q=84`,
+  }).replace(
+    root,
+    `<div id="root">${renderAnimal(animal)}</div>\n    <script id="animal-snapshot" type="application/json">${snapshot}</script>`,
+  );
+}
+
 export function renderSpeciesPage(template, species, data, renderSpecies) {
   const root = '<div id="root"></div>';
   if (!template.includes(root)) {
@@ -265,13 +314,6 @@ export default function seoPlugin() {
         { loc: `${SITE_URL}/corn-snakes/`, lastmod: today, priority: "0.8" },
       ];
 
-      await writePage(outDir, "guides", withMeta(template, {
-        title: `Poradniki o opiece nad gadami | ${SITE_NAME}`,
-        description:
-          "Poradniki hodowcy: terrarium, żywienie i pierwsze dni gekona orzęsionego oraz węża zbożowego w nowym domu.",
-        url: `${SITE_URL}/guides/`,
-      }));
-
       const contactPage = withMeta(template, {
         title: `Kontakt | ${SITE_NAME}`,
         description: "Skontaktuj się z hodowlą O ty gadzie!",
@@ -284,20 +326,7 @@ export default function seoPlugin() {
 
       for (const reptile of reptiles) {
         const route = `animal/${reptile._id}`;
-        const name = pick(reptile.name);
-        const morph = pick(reptile.morph);
-        const title = [name, morph].filter(Boolean).join(" — ") || SITE_NAME;
-        const description =
-          truncate(pick(reptile.description)) ||
-          [name, morph, reptile.species].filter(Boolean).join(", ");
         const url = `${SITE_URL}/${route}/`;
-
-        await writePage(outDir, route, withMeta(template, {
-          title: `${title} | ${SITE_NAME}`,
-          description,
-          url,
-          image: reptile.image && `${reptile.image}?auto=format&fit=max&w=1200&q=84`,
-        }));
         urls.push({ loc: url, lastmod: (reptile._updatedAt || today).slice(0, 10), priority: "0.8" });
       }
 
@@ -331,16 +360,42 @@ export default function seoPlugin() {
         });
         try {
           const { renderHome } = await server.ssrLoadModule("/scripts/render-home.tsx");
+          const { renderGuides } = await server.ssrLoadModule("/scripts/render-guides.tsx");
+          const { renderAnimal } = await server.ssrLoadModule("/scripts/render-animal.tsx");
           const {
             renderSpecies,
             speciesPages,
           } = await server.ssrLoadModule("/scripts/render-species.tsx");
+          const listGuides = guides.map((guide) => ({
+            _id: guide._id,
+            title: guide.title,
+            excerpt: guide.excerpt,
+            category: guide.category,
+            categoryId: guide.categoryId,
+            speciesId: guide.speciesId,
+            speciesName: guide.speciesName,
+            speciesLatinName: guide.speciesLatinName,
+            readingTime: guide.readingTime,
+            imageUrl: guide.imageUrl,
+          }));
           const homeData = { reptiles: homeReptiles, settings: settings || {} };
           const speciesData = { ...homeData, guides };
           await fs.writeFile(
             path.join(outDir, "index.html"),
             renderHomePage(template, homeData, renderHome, crawlLinks),
           );
+          await writePage(
+            outDir,
+            "guides",
+            renderGuidesPage(template, listGuides, renderGuides),
+          );
+          for (const reptile of reptiles) {
+            await writePage(
+              outDir,
+              `animal/${reptile._id}`,
+              renderAnimalPage(template, reptile, renderAnimal),
+            );
+          }
           for (const species of speciesPages) {
             const html = renderSpeciesPage(
               template,

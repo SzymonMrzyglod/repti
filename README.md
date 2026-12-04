@@ -26,20 +26,22 @@ pnpm build
 ```
 
 The build fetches published content from Sanity's uncached API and renders the
-Polish homepage, the crested gecko and corn snake landing pages, and each guide
-into HTML, including text, images and links.
+Polish homepage, the crested gecko and corn snake landing pages, the guide list,
+animal profiles, and each guide into HTML, including text, images and links.
+Guide and animal detail pages include their Article and Product structured data
+in the initial HTML.
 The browser starts with the snapshot and fetches the latest content from Sanity;
 if the request fails, it keeps the snapshot and displays a warning. Without
 JavaScript, interactive controls such as filters, language selection and the
 contact form do not work; contact details and guide links remain available.
 A build fails if Sanity cannot be reached, rather than deploying an incomplete site.
 
-The homepage SEO title, description and hero image are editable in the CMS;
-the build includes the published Polish metadata and image in the initial HTML. Publishing changes
-in the CMS does not rebuild the site automatically. Run the GitHub Pages
-deployment workflow after changes to update HTML snapshots, metadata and the
-sitemap. The prerendered content is not a
-guarantee of indexing or ranking; use Google Search Console's URL inspection
+The homepage and species landing page SEO titles and descriptions are editable
+in the CMS. The build includes the published Polish metadata and homepage hero
+image in the initial HTML. Publishing changes in the CMS does not rebuild the
+site automatically. Run the GitHub Pages deployment workflow after changes to
+update HTML snapshots, metadata and the sitemap. The prerendered content is not
+a guarantee of indexing or ranking; use Google Search Console's URL inspection
 to check how Google sees the deployed page.
 
 Run the guide rendering tests with:

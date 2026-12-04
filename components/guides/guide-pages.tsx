@@ -304,7 +304,13 @@ function GuideFilterDropdown({
   );
 }
 
-export function GuidesPage({ guides }: { guides: Guide[] }) {
+export function GuidesPage({
+  guides,
+  refreshFailed = false,
+}: {
+  guides: Guide[];
+  refreshFailed?: boolean;
+}) {
   const { locale } = useLocale();
   const translations = getTranslations(locale);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -315,8 +321,10 @@ export function GuidesPage({ guides }: { guides: Guide[] }) {
     ? speciesLandingPaths.get(returnTo) || null
     : null;
   const currentSearch = searchParams.toString();
-  const [filtersOpen, setFiltersOpen] = useState(() =>
-    window.matchMedia("(min-width: 701px)").matches,
+  const [filtersOpen, setFiltersOpen] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(min-width: 701px)").matches,
   );
   const filterPanelId = useId();
   const activeFilterCount = Number(Boolean(selectedSpeciesId)) +
@@ -327,6 +335,7 @@ export function GuidesPage({ guides }: { guides: Guide[] }) {
     const updateDefaultState = (event: MediaQueryListEvent) =>
       setFiltersOpen(event.matches);
 
+    setFiltersOpen(desktopQuery.matches);
     desktopQuery.addEventListener("change", updateDefaultState);
     return () => desktopQuery.removeEventListener("change", updateDefaultState);
   }, []);
@@ -418,6 +427,11 @@ export function GuidesPage({ guides }: { guides: Guide[] }) {
             : translations.guides.backHome
         }
       />
+      {refreshFailed && (
+        <p role="alert" className="mx-auto mt-5 max-w-[1240px] text-ink">
+          {translations.guides.listRefreshWarning}
+        </p>
+      )}
 
       <section className="mx-auto mt-[56px] mb-20 max-w-[1240px] max-[800px]:mt-[36px] max-[800px]:mb-[55px]">
         <Eyebrow tone="dark">{translations.guides.eyebrow}</Eyebrow>
