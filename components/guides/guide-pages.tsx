@@ -124,7 +124,7 @@ export function GuideCard({
             {guide.readingTime ? ` · ${guide.readingTime}` : ""}
           </p>
           <Heading
-            className={`line-clamp-2 font-display font-normal leading-[1] tracking-[-0.04em] ${
+            className={`line-clamp-2 font-display font-normal leading-[1.15] tracking-[-0.04em] ${
               isSpeciesVariant
                 ? "mt-3 mb-2 text-[clamp(20px,1.55vw,25px)] text-ivory"
                 : "mt-5 mb-3 text-[clamp(22px,1.9vw,30px)]"
