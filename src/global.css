@@ -137,7 +137,7 @@
   }
 
   .species-hero__actions {
-    width: min(1240px, 89vw);
+    width: 89vw;
   }
 }
 

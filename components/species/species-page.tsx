@@ -268,7 +268,7 @@ export default function SpeciesPage({
             brandName={settings?.brandName}
             logoUrl={settings?.logoUrl}
           />
-          <div className="species-hero__content relative z-[1] mx-auto flex w-full max-w-[1240px] flex-1 flex-col justify-center">
+          <div className="species-hero__content relative z-[1] flex w-full flex-1 flex-col justify-center">
             <nav aria-label={locale === "pl" ? "Okruszki nawigacyjne" : "Breadcrumb"}>
               <Link
                 to="/"

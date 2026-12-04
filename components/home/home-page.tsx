@@ -269,7 +269,7 @@ export default function HomePage({
         id="species"
         className={`bg-forest ${compactPageGutterClassName} pt-[120px] pb-[105px] text-ivory max-[700px]:py-20`}
       >
-        <div className="mx-auto max-w-[1100px]">
+        <div className="w-full">
           <Eyebrow>{translations.home.speciesEyebrow}</Eyebrow>
           <h2 className="mt-7 mb-10 max-w-[9em] text-balance text-[clamp(44px,5.5vw,74px)] leading-[0.96] tracking-[-0.055em] text-ivory">
             {translations.home.speciesTitle}
