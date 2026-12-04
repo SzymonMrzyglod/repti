@@ -387,13 +387,13 @@ export default function SpeciesPage({
         >
           <div className="w-full">
             <Eyebrow>{copy.approachEyebrow}</Eyebrow>
-            <div className="mt-9 grid grid-cols-[1fr_0.8fr] gap-[9vw] max-[700px]:grid-cols-1 max-[700px]:gap-7">
+            <div className="mt-9 max-w-[760px]">
               <h2 className="m-0 max-w-[9em] text-balance text-[clamp(42px,5.5vw,74px)] leading-[0.96] tracking-[-0.055em]">
                 {copy.guidesTitle}
               </h2>
-              <div className="pt-2 text-[15px] leading-[1.8] text-[#a7afa0]">
-                <p>{copy.approachText}</p>
-              </div>
+              <p className="mt-6 max-w-[650px] text-[15px] leading-[1.8] text-[#a7afa0]">
+                {copy.approachText}
+              </p>
             </div>
 
             <div className="mt-[72px] max-[700px]:mt-12">
