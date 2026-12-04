@@ -237,7 +237,7 @@ export default function SpeciesPage({
       <main className="overflow-x-clip">
         <section
           id="start"
-          className="species-hero relative flex min-h-[min(760px,100svh)] flex-col justify-center overflow-hidden bg-forest px-[5.5vw] pt-[150px] pb-[60px] text-ivory max-[700px]:px-[6vw] max-[700px]:pt-[110px] max-[700px]:pb-[48px]"
+          className="species-hero relative flex min-h-[min(760px,100svh)] flex-col overflow-hidden bg-forest px-[5.5vw] pt-[150px] pb-16 text-ivory max-[700px]:min-h-[max(600px,100svh)] max-[700px]:px-[6vw] max-[700px]:pt-[110px]"
         >
           {heroImage && (
             <img
@@ -264,7 +264,7 @@ export default function SpeciesPage({
             brandName={settings?.brandName}
             logoUrl={settings?.logoUrl}
           />
-          <div className="species-hero__content relative z-[1] mx-auto w-full max-w-[1240px]">
+          <div className="species-hero__content relative z-[1] mx-auto flex w-full max-w-[1240px] flex-1 flex-col justify-center">
             <nav aria-label={locale === "pl" ? "Okruszki nawigacyjne" : "Breadcrumb"}>
               <Link
                 to="/"
@@ -287,40 +287,40 @@ export default function SpeciesPage({
               <p className="species-hero__intro max-w-[650px] text-[16px] leading-[1.75] text-[#d0cec3]">
                 {copy.introduction}
               </p>
-              <div className="species-hero__actions mt-9 flex flex-wrap items-center gap-x-7 gap-y-5 max-[700px]:mt-12">
-                <a href="#species-animals" className={outlineButtonClassName}>
-                  {copy.animalsLink} <ArrowRight size={16} />
-                </a>
-                <a
-                  href="#species-animals"
-                  aria-label={getTranslations(locale).home.scrollToDiscover}
-                  className="inline-flex text-ivory/35 transition-colors duration-300 hover:text-gold min-[701px]:hidden motion-reduce:transition-none"
-                >
-                  <ArrowDown
-                    size={18}
-                    strokeWidth={1.5}
-                    className="motion-safe:animate-bounce"
-                    aria-hidden="true"
-                  />
-                </a>
-                <a
-                  href="#species-animals"
-                  aria-label={getTranslations(locale).home.scrollToDiscover}
-                  className="group relative ml-auto hidden items-center text-ivory/35 drop-shadow-[0_1px_5px_rgba(0,0,0,0.8)] transition-colors duration-300 hover:text-gold motion-reduce:transition-none min-[701px]:inline-flex"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="absolute bottom-full left-1/2 mb-1 h-5 w-px bg-gradient-to-b from-transparent to-current"
-                  />
-                  <ArrowDown
-                    size={18}
-                    strokeWidth={1.5}
-                    className="motion-safe:animate-bounce"
-                    aria-hidden="true"
-                  />
-                </a>
-              </div>
             </div>
+          </div>
+          <div className="species-hero__actions relative z-[1] mx-auto flex items-center justify-between gap-4 max-[700px]:w-[88vw]">
+            <a href="#species-animals" className={outlineButtonClassName}>
+              {copy.animalsLink} <ArrowRight size={16} />
+            </a>
+            <a
+              href="#species-animals"
+              aria-label={getTranslations(locale).home.scrollToDiscover}
+              className="inline-flex text-ivory/35 transition-colors duration-300 hover:text-gold min-[701px]:hidden motion-reduce:transition-none"
+            >
+              <ArrowDown
+                size={18}
+                strokeWidth={1.5}
+                className="motion-safe:animate-bounce"
+                aria-hidden="true"
+              />
+            </a>
+            <a
+              href="#species-animals"
+              aria-label={getTranslations(locale).home.scrollToDiscover}
+              className="group relative hidden items-center text-ivory/35 drop-shadow-[0_1px_5px_rgba(0,0,0,0.8)] transition-colors duration-300 hover:text-gold motion-reduce:transition-none min-[701px]:inline-flex"
+            >
+              <span
+                aria-hidden="true"
+                className="absolute bottom-full left-1/2 mb-1 h-5 w-px bg-gradient-to-b from-transparent to-current"
+              />
+              <ArrowDown
+                size={18}
+                strokeWidth={1.5}
+                className="motion-safe:animate-bounce"
+                aria-hidden="true"
+              />
+            </a>
           </div>
         </section>
 

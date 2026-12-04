@@ -154,6 +154,7 @@ const translations = {
       closePhoto: "Zamknij podgląd zdjęcia",
       loadingPhoto: "Ładowanie zdjęcia",
       pinchHint: "Rozsuń palce, aby powiększyć",
+      snapshotWarning: "Nie udało się odświeżyć profilu. Wyświetlamy ostatnio opublikowane informacje.",
     },
     contact: {
       backToAnimal: "Wróć do podopiecznego",
@@ -204,6 +205,7 @@ const translations = {
       empty: "Poradniki pojawią się tutaj po dodaniu ich w CMS.",
       speciesEmpty: "Brak poradników dla wybranych filtrów.",
       snapshotWarning: "Nie udało się pobrać aktualnej wersji poradnika. Wyświetlamy ostatnią opublikowaną wersję strony.",
+      listRefreshWarning: "Nie udało się odświeżyć listy poradników. Wyświetlamy ostatnio opublikowane informacje.",
     },
     footer: {
       brandHome: "O ty gadzie! — strona główna",
@@ -374,6 +376,7 @@ const translations = {
       closePhoto: "Close photo preview",
       loadingPhoto: "Loading photo",
       pinchHint: "Pinch to zoom",
+      snapshotWarning: "The animal profile could not be refreshed. Showing the most recently published information.",
     },
     contact: {
       backToAnimal: "Back to this animal",
@@ -424,6 +427,7 @@ const translations = {
       empty: "Guides will appear here once they are added in the CMS.",
       speciesEmpty: "There are no guides matching the selected filters.",
       snapshotWarning: "Could not load the latest version of this guide. Showing the last published version of the site.",
+      listRefreshWarning: "The guide list could not be refreshed. Showing the most recently published information.",
     },
     footer: {
       brandHome: "O ty gadzie! — home",

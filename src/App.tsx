@@ -13,17 +13,17 @@ import {
   useParams,
   useSearchParams,
 } from "react-router-dom";
-import AnimalDetail from "@/components/animals/animal-detail";
+import AnimalPage from "@/components/animals/animal-page";
 import ContactForm from "@/components/contact/contact-form";
 import LoadingState from "@/components/layout/loading-state";
 import LoadError from "@/components/layout/load-error";
 import NotFoundPage from "@/components/layout/not-found-page";
 import Seo from "@/components/seo";
 import {
-  GuideDetailPage,
   GuidesPage,
   type Guide,
 } from "@/components/guides/guide-pages";
+import GuidePage from "@/components/guides/guide-page";
 import HomePage from "@/components/home/home-page";
 import SpeciesPage from "@/components/species/species-page";
 import {
@@ -42,14 +42,50 @@ import {
   siteSettingsQuery,
 } from "@/lib/sanity";
 import { getTranslations } from "@/lib/translations";
-import { DEFAULT_OG_IMAGE, SITE_NAME, absoluteUrl, truncate } from "@/lib/seo";
+import { DEFAULT_OG_IMAGE, SITE_NAME } from "@/lib/seo";
 import { getHomeViewState } from "@/lib/home-view-state";
-import { localizedRichTextPlainText } from "@/components/ui/rich-text";
 import {
   clearGuidesListScrollRestore,
   requestGuidesListScrollRestore,
 } from "@/lib/guides-view-state";
 import { clearSpeciesPageScrollRestore } from "@/lib/species-view-state";
+
+function readGuidesSnapshot(): Guide[] | null {
+  const snapshot = document.getElementById("guides-snapshot");
+  if (!snapshot?.textContent) return null;
+
+  try {
+    const value: unknown = JSON.parse(snapshot.textContent);
+    if (!Array.isArray(value)) throw new Error("Invalid guides snapshot");
+    return value as Guide[];
+  } catch (error) {
+    console.error("Could not read the prerendered guides snapshot", error);
+    return null;
+  }
+}
+
+function readAnimalSnapshot(expectedId?: string): SanityReptile | null {
+  const snapshot = document.getElementById("animal-snapshot");
+  if (!snapshot?.textContent) return null;
+
+  try {
+    const value: unknown = JSON.parse(snapshot.textContent);
+    if (
+      !value ||
+      typeof value !== "object" ||
+      !("_id" in value) ||
+      typeof value._id !== "string"
+    ) {
+      throw new Error("Invalid animal snapshot");
+    }
+    return expectedId && value._id !== expectedId
+      ? null
+      : (value as SanityReptile);
+  } catch (error) {
+    console.error("Could not read the prerendered animal snapshot", error);
+    return null;
+  }
+}
 
 function HomeRoute() {
   const { locale } = useLocale();
@@ -164,12 +200,15 @@ function HomeRoute() {
 
 function GuidesRoute() {
   const { locale } = useLocale();
-  const [guides, setGuides] = useState<Guide[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [snapshotGuides] = useState(readGuidesSnapshot);
+  const [guides, setGuides] = useState<Guide[]>(snapshotGuides ?? []);
+  const [isLoading, setIsLoading] = useState(snapshotGuides === null);
   const [hasError, setHasError] = useState(false);
+  const [refreshFailed, setRefreshFailed] = useState(false);
 
   useEffect(() => {
     let isActive = true;
+    document.getElementById("guides-snapshot")?.remove();
 
     sanityClient
       .fetch<Guide[]>(guidesQuery)
@@ -177,19 +216,25 @@ function GuidesRoute() {
         if (isActive) {
           setGuides(result);
           setIsLoading(false);
+          setRefreshFailed(false);
         }
       })
-      .catch(() => {
+      .catch((error: unknown) => {
+        console.error("Could not refresh guide list", error);
         if (isActive) {
-          setHasError(true);
-          setIsLoading(false);
+          if (snapshotGuides) {
+            setRefreshFailed(true);
+          } else {
+            setHasError(true);
+            setIsLoading(false);
+          }
         }
       });
 
     return () => {
       isActive = false;
     };
-  }, []);
+  }, [snapshotGuides]);
 
   if (isLoading) return <LoadingState />;
   if (hasError) return <LoadError />;
@@ -209,25 +254,36 @@ function GuidesRoute() {
         }
         path="/guides/"
       />
-      <GuidesPage guides={guides} />
+      <GuidesPage guides={guides} refreshFailed={refreshFailed} />
     </>
   );
 }
 
 function AnimalRoute() {
   const { name } = useParams();
-  const { locale } = useLocale();
-  const [animal, setAnimal] = useState<SanityReptile | null>(null);
+  const [snapshotAnimal] = useState<SanityReptile | null>(() =>
+    readAnimalSnapshot(name),
+  );
+  const [animal, setAnimal] = useState<SanityReptile | null>(snapshotAnimal);
   const [status, setStatus] = useState<
     "loading" | "ready" | "not-found" | "error"
-  >("loading");
+  >(() => (snapshotAnimal ? "ready" : "loading"));
+  const [refreshFailed, setRefreshFailed] = useState(false);
 
   useEffect(() => {
     if (!name) return;
 
     let isActive = true;
-    setAnimal(null);
-    setStatus("loading");
+    document.getElementById("animal-snapshot")?.remove();
+    const hasSnapshot = snapshotAnimal?._id === name;
+    if (hasSnapshot) {
+      setAnimal(snapshotAnimal);
+      setStatus("ready");
+    } else {
+      setAnimal(null);
+      setStatus("loading");
+    }
+    setRefreshFailed(false);
 
     sanityClient
       .fetch<SanityReptile | null>(reptileByIdQuery, { id: name })
@@ -236,65 +292,23 @@ function AnimalRoute() {
         setAnimal(result);
         setStatus(result ? "ready" : "not-found");
       })
-      .catch(() => {
-        if (isActive) setStatus("error");
+      .catch((error: unknown) => {
+        console.error("Could not refresh animal profile", error);
+        if (!isActive) return;
+        if (hasSnapshot) setRefreshFailed(true);
+        else setStatus("error");
       });
 
     return () => {
       isActive = false;
     };
-  }, [name]);
+  }, [name, snapshotAnimal]);
 
   if (status === "not-found") return <NotFoundPage />;
   if (status === "error") return <LoadError />;
   if (!animal) return <LoadingState />;
 
-  const animalName = localizedText(animal.name, locale).trim();
-  const animalMorph = localizedText(animal.morph, locale);
-  const animalSpecies = animal.species || "";
-  const animalTitle = [animalName, animalMorph].filter(Boolean).join(" — ");
-  const animalDescription =
-    truncate(localizedText(animal.description, locale)) ||
-    [animalName, animalMorph, animalSpecies, animal.latinName]
-      .filter(Boolean)
-      .join(", ");
-  const numericPrice = Number.parseFloat(
-    (animal.price || "").replace(/\s/g, "").replace(",", "."),
-  );
-
-  return (
-    <>
-      <Seo
-        title={`${animalTitle || SITE_NAME} | ${SITE_NAME}`}
-        description={animalDescription}
-        path={`/animal/${animal._id}/`}
-        image={animal.imageUrl}
-        type="product"
-        jsonLd={{
-          "@context": "https://schema.org",
-          "@type": "Product",
-          name: animalTitle,
-          description: animalDescription,
-          image: animal.imageUrl,
-          category: animalSpecies,
-          brand: { "@type": "Brand", name: SITE_NAME },
-          ...(Number.isFinite(numericPrice) && {
-            offers: {
-              "@type": "Offer",
-              url: absoluteUrl(`/animal/${animal._id}/`),
-              price: numericPrice,
-              priceCurrency: "PLN",
-              availability:
-                animal.status === "available"
-                  ? "https://schema.org/InStock"
-                  : "https://schema.org/OutOfStock",
-            },
-          }),
-        }}
-      />
-      <AnimalDetail animal={animal} />
-    </>
-  );
+  return <AnimalPage animal={animal} refreshFailed={refreshFailed} />;
 }
 
 function ContactRoute() {
@@ -420,38 +434,7 @@ function GuideRoute() {
   if (status === "error") return <LoadError />;
   if (status !== "ready" || !guide || guide._id !== id) return <LoadingState />;
 
-  const guideTitle = localizedText(guide.title, locale);
-  const guideDescription =
-    truncate(localizedRichTextPlainText(guide.excerpt, locale)) ||
-    (locale === "pl" ? "Poradnik hodowcy gadów." : "Reptile breeder's guide.");
-
-  return (
-    <>
-      <Seo
-        title={`${guideTitle} | ${SITE_NAME}`}
-        description={guideDescription}
-        path={`/guides/${guide._id}/`}
-        image={guide.imageUrl}
-        type="article"
-        jsonLd={{
-          "@context": "https://schema.org",
-          "@type": "Article",
-          headline: guideTitle,
-          description: guideDescription,
-          image: guide.imageUrl,
-          mainEntityOfPage: absoluteUrl(`/guides/${guide._id}/`),
-          author: { "@type": "Organization", name: SITE_NAME },
-          publisher: { "@type": "Organization", name: SITE_NAME },
-        }}
-      />
-      {refreshFailed && (
-        <p role="alert" className={`${pageShellClassName} text-ink`}>
-          {getTranslations(locale).guides.snapshotWarning}
-        </p>
-      )}
-      <GuideDetailPage guide={guide} />
-    </>
-  );
+  return <GuidePage guide={guide} refreshFailed={refreshFailed} />;
 }
 
 export default function App() {

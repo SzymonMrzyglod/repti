@@ -18,6 +18,7 @@ export type SanityReptile = {
   status?: string;
   description?: Localized;
   imageUrl?: string;
+  galleryUrls?: string[];
 };
 
 type HomePageProps = ComponentProps<typeof HomePage>;

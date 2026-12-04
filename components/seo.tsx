@@ -46,7 +46,9 @@ export default function Seo({
   jsonLd,
 }: SeoProps) {
   const { locale } = useLocale();
-  const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : "";
+  const jsonLdText = jsonLd
+    ? JSON.stringify(jsonLd).replace(/</g, "\\u003c")
+    : "";
 
   useEffect(() => {
     const url = absoluteUrl(path);
@@ -83,18 +85,11 @@ export default function Seo({
     setMeta("name", "twitter:image", image);
   }, [title, description, path, image, type, noindex, locale]);
 
-  useEffect(() => {
-    document.getElementById(JSON_LD_ID)?.remove();
-    if (!jsonLdText) return;
-
-    const script = document.createElement("script");
-    script.id = JSON_LD_ID;
-    script.type = "application/ld+json";
-    script.textContent = jsonLdText;
-    document.head.appendChild(script);
-
-    return () => script.remove();
-  }, [jsonLdText]);
-
-  return null;
+  return jsonLdText ? (
+    <script
+      id={JSON_LD_ID}
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: jsonLdText }}
+    />
+  ) : null;
 }
