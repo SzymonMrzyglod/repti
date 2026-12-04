@@ -393,9 +393,6 @@ export default function SpeciesPage({
               </h2>
               <div className="pt-2 text-[15px] leading-[1.8] text-[#a7afa0]">
                 <p>{copy.approachText}</p>
-                <p className="mt-5 font-display text-[20px] italic text-ivory">
-                  {species.latinName}
-                </p>
               </div>
             </div>
 
