@@ -31,11 +31,37 @@ type Animal = {
   image: string;
 };
 
+type SpeciesLandingPageContent = {
+  seoTitle?: Localized;
+  seoDescription?: Localized;
+  eyebrow?: Localized;
+  title?: Localized;
+  introduction?: Localized;
+  animalsLink?: Localized;
+  contactLink?: Localized;
+  approachEyebrow?: Localized;
+  approachTitle?: Localized;
+  approachText?: Localized;
+  collectionEyebrow?: Localized;
+  collectionTitle?: Localized;
+  collectionText?: Localized;
+  noAnimals?: Localized;
+  guidesEyebrow?: Localized;
+  guidesTitle?: Localized;
+  guidesText?: Localized;
+  noGuides?: Localized;
+  viewAllGuides?: Localized;
+};
+
 type SiteSettings = {
   brandName?: string;
   logoUrl?: string;
   heroImageUrl?: string;
   heroImageAlt?: Localized;
+  geckoLandingImageUrl?: string;
+  cornSnakeLandingImageUrl?: string;
+  geckoLandingPage?: SpeciesLandingPageContent;
+  cornSnakeLandingPage?: SpeciesLandingPageContent;
   careImageUrl?: string;
   heroEyebrow?: Localized;
   heroTitle?: Localized;
@@ -262,17 +288,87 @@ export default function HomePage({
         </span>
       </section>
 
-      <section className="relative bg-forest px-[5.5vw] pt-[115px] pb-[85px] text-ivory max-[700px]:px-[6vw] max-[700px]:py-20" id="animals">
+      <section
+        id="species"
+        className="bg-forest px-[11vw] pt-[120px] pb-[105px] text-ivory max-[700px]:px-[7vw] max-[700px]:py-20"
+      >
+        <div className="mx-auto max-w-[1100px]">
+          <Eyebrow>{translations.home.speciesEyebrow}</Eyebrow>
+          <h2 className="mt-7 mb-10 max-w-[9em] text-balance text-[clamp(44px,5.5vw,74px)] leading-[0.96] tracking-[-0.055em] text-ivory">
+            {translations.home.speciesTitle}
+          </h2>
+          <div className="grid grid-cols-2 gap-4 max-[700px]:grid-cols-1">
+            {[
+              {
+                path: "/crested-geckos/",
+                number: "01",
+                image: settings?.geckoLandingImageUrl,
+                title: translations.home.geckosTitle,
+                description: translations.home.geckosText,
+              },
+              {
+                path: "/corn-snakes/",
+                number: "02",
+                image: settings?.cornSnakeLandingImageUrl,
+                title: translations.home.cornSnakesTitle,
+                description: translations.home.cornSnakesText,
+              },
+            ].map((species) => (
+              <Link
+                key={species.path}
+                to={species.path}
+                className="group relative isolate flex min-h-[260px] flex-col justify-between overflow-hidden bg-forest-2 p-8 text-ivory transition-colors duration-300 hover:bg-forest motion-reduce:transition-none max-[700px]:min-h-[230px] max-[700px]:p-6"
+              >
+                {species.image && (
+                  <img
+                    src={species.image}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    decoding="async"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transition-none"
+                  />
+                )}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,20,14,0.9),rgba(10,20,14,0.5)_75%),linear-gradient(0deg,rgba(8,14,11,0.62),transparent_58%)]"
+                />
+                <span className="relative z-[1] font-mono text-[12px] tracking-[0.18em] text-[#d0cec3]">
+                  {species.number} <i className="mx-2 not-italic text-gold">/</i> 02
+                </span>
+                <div className="relative z-[1]">
+                  <h3 className="mb-3 font-display text-[clamp(28px,3vw,42px)] font-normal leading-tight tracking-[-0.035em]">
+                    {species.title}
+                  </h3>
+                  <p className="mb-6 max-w-[420px] text-[14px] leading-[1.65] text-[#b8c0b2]">
+                    {species.description}
+                  </p>
+                  <span className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-gold">
+                    {translations.home.speciesLink}
+                    <ArrowUpRight
+                      size={15}
+                      className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="relative bg-ivory px-[5.5vw] pt-[115px] pb-[85px] text-ink max-[700px]:px-[6vw] max-[700px]:py-20" id="animals">
         <div className="mb-[68px] flex max-w-[1100px] items-end justify-between gap-x-[clamp(32px,6vw,88px)] max-[700px]:mb-[45px] max-[700px]:block">
           <div>
-            <Eyebrow>
+            <Eyebrow tone="dark">
               {localizedText(
                 settings?.collectionEyebrow,
                 locale,
                 translations.home.collectionEyebrow,
               )}
             </Eyebrow>
-            <h2 className="mt-7 mb-0 max-w-[8em] text-balance text-[clamp(50px,6vw,82px)] leading-[0.95] tracking-[-0.055em]">
+            <h2 className="mt-7 mb-0 max-w-[8em] text-balance text-[clamp(50px,6vw,82px)] leading-[0.95] tracking-[-0.055em] text-forest">
               {localizedText(
                 settings?.collectionTitle,
                 locale,
@@ -280,7 +376,7 @@ export default function HomePage({
               )}
             </h2>
           </div>
-          <p className="mb-1 max-w-[430px] text-[14px] min-[701px]:text-[16px] leading-[1.7] text-[#a7afa0] max-[700px]:mt-[25px]">
+          <p className="mb-1 max-w-[430px] text-[14px] min-[701px]:text-[16px] leading-[1.7] text-[#73766d] max-[700px]:mt-[25px]">
             {localizedText(
               settings?.collectionNote,
               locale,
@@ -288,13 +384,13 @@ export default function HomePage({
             )}
           </p>
         </div>
-        <div className="mb-[27px] flex flex-wrap items-center justify-between gap-5 border-b border-forest-border pb-[17px] max-[700px]:items-start">
+        <div className="mb-[27px] flex flex-wrap items-center justify-between gap-5 border-b border-[#d7d7ca] pb-[17px] max-[700px]:items-start">
           <div className="flex flex-wrap gap-[25px] max-[700px]:gap-3">
             {filterOptions.map((option) => (
               <button
                 key={option.value}
                 type="button"
-                className={`border-0 bg-transparent p-0 text-[12px] uppercase tracking-[0.1em] text-[#89978a] transition-colors duration-200 hover:text-gold motion-reduce:transition-none ${filter === option.value ? "text-gold" : ""}`}
+                className={`border-0 bg-transparent p-0 text-[12px] uppercase tracking-[0.1em] text-muted transition-colors duration-200 hover:text-forest motion-reduce:transition-none ${filter === option.value ? "font-bold text-forest" : ""}`}
                 onClick={() => {
                   setFilter(option.value);
                 }}
@@ -306,10 +402,10 @@ export default function HomePage({
         </div>
         <div className="grid grid-cols-3 gap-[18px] max-[900px]:grid-cols-2 max-[700px]:grid-cols-1">
           {visibleAnimals.map((animal) => (
-            <AnimalCard animal={animal} key={animal.id} />
+            <AnimalCard animal={animal} tone="light" key={animal.id} />
           ))}
         </div>
-        <div className="mt-[55px] flex items-center justify-between text-[12px] text-[#819184]">
+        <div className="mt-[55px] flex items-center justify-between text-[12px] text-muted">
           <span>
             {String(
               Math.min(visibleAnimals.length, filteredAnimals.length),
@@ -319,7 +415,7 @@ export default function HomePage({
           {filteredAnimals.length > 3 && (
             <button
               type="button"
-              className={`${textLinkClassName} mt-0 cursor-pointer border-x-0 border-t-0 bg-transparent text-[#e5e0d2]`}
+              className={`${textLinkClassName} mt-0 cursor-pointer border-x-0 border-t-0 bg-transparent text-forest`}
               onClick={() => setShowAll((current) => !current)}
             >
               {showAll ? translations.home.showLess : translations.home.showAll}{" "}
@@ -328,7 +424,7 @@ export default function HomePage({
           )}
         </div>
         <span className={sectionNumberPositionClassName}>
-          <SectionNumber number="03" />
+          <SectionNumber number="03" tone="dark" />
         </span>
       </section>
 

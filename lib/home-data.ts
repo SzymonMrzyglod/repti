@@ -23,7 +23,7 @@ export type SanityReptile = {
 type HomePageProps = ComponentProps<typeof HomePage>;
 export type HomeSettings = HomePageProps["settings"];
 export type HomeData = { reptiles: SanityReptile[]; settings: HomeSettings };
-type HomeAnimal = HomePageProps["animals"][number];
+export type HomeAnimal = HomePageProps["animals"][number];
 
 function mapAnimalStatus(status?: string): HomeAnimal["status"] {
   if (status === "reserved") return "reserved";

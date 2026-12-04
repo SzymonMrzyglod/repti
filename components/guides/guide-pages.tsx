@@ -34,6 +34,7 @@ export type Guide = {
   categoryId?: string;
   speciesId?: string;
   speciesName?: LocalizedText;
+  speciesLatinName?: string;
   readingTime?: string;
   imageUrl?: string;
   body?: unknown;
@@ -45,6 +46,116 @@ const fallbackImages = [
   "/images/guides/feeding.png",
   "/images/guides/homecoming.png",
 ];
+
+const speciesLandingPaths = new Map([
+  ["/crested-geckos/", "/crested-geckos/"],
+  ["/corn-snakes/", "/corn-snakes/"],
+  ["/gekony-orzesione/", "/crested-geckos/"],
+  ["/weze-zbozowe/", "/corn-snakes/"],
+]);
+
+export function GuideCard({
+  guide,
+  index,
+  headingLevel = "h2",
+  currentSearch = "",
+  returnTo,
+  onClick,
+  variant = "default",
+}: {
+  guide: Guide;
+  index: number;
+  headingLevel?: "h2" | "h3";
+  currentSearch?: string;
+  returnTo?: string;
+  onClick?: () => void;
+  variant?: "default" | "species";
+}) {
+  const { locale } = useLocale();
+  const translations = getTranslations(locale);
+  const Heading = headingLevel;
+  const isSpeciesVariant = variant === "species";
+  const searchParams = new URLSearchParams(currentSearch);
+  if (returnTo) searchParams.set("returnTo", returnTo);
+  const detailSearch = searchParams.toString();
+
+  return (
+    <article className="h-[290px]">
+      <Link
+        to={`/guides/${guide._id}/${detailSearch ? `?${detailSearch}` : ""}`}
+        className={`group grid h-full min-h-0 overflow-hidden focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-4 ${
+          isSpeciesVariant
+            ? "grid-cols-[40%_1fr] border border-forest-border bg-forest-2 text-ivory transition-colors duration-300 hover:bg-[#2b4333] motion-reduce:transition-none max-[800px]:grid-cols-[38%_1fr]"
+            : "grid-cols-[38%_1fr] bg-sand text-ink max-[800px]:grid-cols-[34%_1fr]"
+        }`}
+        onClick={onClick}
+      >
+        <div className="relative overflow-hidden">
+          <img
+            src={guide.imageUrl || fallbackImages[index % fallbackImages.length]}
+            srcSet={sanityImageSrcSet(guide.imageUrl, [320, 480, 640, 1000])}
+            sizes={
+              guide.imageUrl
+                ? "(max-width: 800px) 31vw, (max-width: 1378px) 17vw, 232px"
+                : undefined
+            }
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
+          />
+        </div>
+        <div
+          className={`flex min-w-0 flex-col items-start ${
+            isSpeciesVariant ? "p-5 max-[800px]:p-4" : "p-7 max-[800px]:p-5"
+          }`}
+        >
+          <p
+            className={`w-full line-clamp-1 font-mono uppercase ${
+              isSpeciesVariant
+                ? "text-[10px] tracking-[0.08em] text-sage"
+                : "text-[11px] min-[701px]:text-[12px] tracking-[0.06em] min-[701px]:tracking-[0.12em] opacity-60"
+            }`}
+          >
+            {guide.speciesName ? localizedText(guide.speciesName, locale) : ""}
+            {guide.speciesName && guide.category ? " · " : ""}
+            {localizedText(guide.category, locale) ||
+              translations.guides.categoryFallback}
+            {guide.readingTime ? ` · ${guide.readingTime}` : ""}
+          </p>
+          <Heading
+            className={`line-clamp-2 leading-[1] tracking-[-0.04em] ${
+              isSpeciesVariant
+                ? "mt-3 mb-2 text-[clamp(20px,1.55vw,25px)] text-ivory"
+                : "mt-5 mb-3 text-[clamp(22px,1.9vw,30px)]"
+            }`}
+          >
+            {localizedText(guide.title, locale)}
+          </Heading>
+          <p
+            className={`line-clamp-3 leading-[1.45] ${
+              isSpeciesVariant
+                ? "mb-4 text-[13px] text-[#c5cec2]"
+                : "mb-6 text-[14px] min-[701px]:text-[16px]"
+            }`}
+          >
+            {localizedRichTextPlainText(guide.excerpt, locale)}
+          </p>
+          <span
+            className={`mt-auto inline-flex items-center border-b border-gold pb-2 font-bold uppercase ${
+              isSpeciesVariant
+                ? "gap-2 whitespace-nowrap text-[10px] tracking-[0.1em] text-gold"
+                : "gap-[14px] text-[12px] tracking-[0.15em] text-forest"
+            }`}
+          >
+            {translations.guides.readGuide} <ArrowUpRight size={15} />
+          </span>
+        </div>
+      </Link>
+    </article>
+  );
+}
+
 const guideFilterClassName =
   "flex min-h-10 w-full items-center justify-between gap-3 bg-sand/70 px-3 py-2 text-left font-sans text-[14px] min-[701px]:text-[16px] text-ink transition-colors duration-200 hover:bg-sand focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-2 motion-reduce:transition-none";
 
@@ -199,6 +310,10 @@ export function GuidesPage({ guides }: { guides: Guide[] }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedSpeciesId = searchParams.get("species");
   const selectedCategoryId = searchParams.get("category");
+  const returnTo = searchParams.get("returnTo");
+  const returnToSpeciesPage = returnTo
+    ? speciesLandingPaths.get(returnTo) || null
+    : null;
   const currentSearch = searchParams.toString();
   const [filtersOpen, setFiltersOpen] = useState(() =>
     window.matchMedia("(min-width: 701px)").matches,
@@ -295,7 +410,14 @@ export function GuidesPage({ guides }: { guides: Guide[] }) {
 
   return (
     <main className={`${pageShellClassName} pb-[90px]`}>
-      <PageHeader backTo="/" backLabel={translations.guides.backHome} />
+      <PageHeader
+        backTo={returnToSpeciesPage || "/"}
+        backLabel={
+          returnToSpeciesPage
+            ? translations.guides.backToSpeciesPage
+            : translations.guides.backHome
+        }
+      />
 
       <section className="mx-auto mt-[56px] mb-20 max-w-[1240px] max-[800px]:mt-[36px] max-[800px]:mb-[55px]">
         <Eyebrow tone="dark">{translations.guides.eyebrow}</Eyebrow>
@@ -384,50 +506,13 @@ export function GuidesPage({ guides }: { guides: Guide[] }) {
         </div>
         <div className="grid grid-cols-2 gap-[22px] max-[800px]:grid-cols-1">
           {filteredGuides.map((guide, index) => (
-            <article className="min-h-[260px]" key={guide._id}>
-              <Link
-                to={`/guides/${guide._id}/${currentSearch ? `?${currentSearch}` : ""}`}
-                className="group grid h-full min-h-[260px] grid-cols-[38%_1fr] bg-sand focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-4 max-[800px]:grid-cols-[34%_1fr]"
-                onClick={() =>
-                  saveGuidesListScrollPosition(window.scrollY)
-                }
-              >
-                <div className="relative overflow-hidden">
-                  <img
-                    src={
-                      guide.imageUrl ||
-                      fallbackImages[index % fallbackImages.length]
-                    }
-                    srcSet={sanityImageSrcSet(guide.imageUrl, [320, 480, 640, 1000])}
-                    sizes={guide.imageUrl ? "(max-width: 800px) 31vw, (max-width: 1378px) 17vw, 232px" : undefined}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
-                  />
-                </div>
-                <div className="flex min-w-0 flex-col items-start p-7 max-[800px]:p-5">
-                  <p className="font-mono text-[11px] min-[701px]:text-[12px] uppercase tracking-[0.06em] min-[701px]:tracking-[0.12em] opacity-60">
-                    {guide.speciesName
-                      ? localizedText(guide.speciesName, locale)
-                      : ""}
-                    {guide.speciesName && guide.category ? " · " : ""}
-                    {localizedText(guide.category, locale) ||
-                      translations.guides.categoryFallback}
-                    {guide.readingTime ? ` · ${guide.readingTime}` : ""}
-                  </p>
-                  <h2 className="mt-5 mb-3 text-[clamp(22px,1.9vw,30px)] leading-[1] tracking-[-0.04em]">
-                    {localizedText(guide.title, locale)}
-                  </h2>
-                  <p className="mb-6 line-clamp-3 text-[14px] min-[701px]:text-[16px] leading-[1.45]">
-                    {localizedRichTextPlainText(guide.excerpt, locale)}
-                  </p>
-                  <span className="mt-auto inline-flex items-center gap-[14px] border-b border-gold pb-2 text-[12px] font-bold uppercase tracking-[0.15em] text-forest">
-                    {translations.guides.readGuide} <ArrowUpRight size={15} />
-                  </span>
-                </div>
-              </Link>
-            </article>
+            <GuideCard
+              guide={guide}
+              index={index}
+              key={guide._id}
+              currentSearch={currentSearch}
+              onClick={() => saveGuidesListScrollPosition(window.scrollY)}
+            />
           ))}
         </div>
       </section>
@@ -447,14 +532,27 @@ export function GuideDetailPage({ guide }: { guide: Guide }) {
   const { locale } = useLocale();
   const translations = getTranslations(locale);
   const [searchParams] = useSearchParams();
-  const currentSearch = searchParams.toString();
+  const returnTo = searchParams.get("returnTo");
+  const returnToSpeciesPage = returnTo
+    ? speciesLandingPaths.get(returnTo) || null
+    : null;
+  const listSearchParams = new URLSearchParams(searchParams);
+  listSearchParams.delete("returnTo");
+  const listSearch = listSearchParams.toString();
   const body = locale === "en" ? guide.bodyEn : guide.body;
 
   return (
     <main className={`${pageShellClassName} pb-[90px]`}>
       <PageHeader
-        backTo={`/guides/${currentSearch ? `?${currentSearch}` : ""}`}
-        backLabel={translations.guides.backToGuides}
+        backTo={
+          returnToSpeciesPage ||
+          `/guides/${listSearch ? `?${listSearch}` : ""}`
+        }
+        backLabel={
+          returnToSpeciesPage
+            ? translations.guides.backToSpeciesPage
+            : translations.guides.backToGuides
+        }
       />
       <article className="mx-auto mt-[56px] max-w-[1100px] max-[800px]:mt-[36px]">
         <Eyebrow tone="dark">

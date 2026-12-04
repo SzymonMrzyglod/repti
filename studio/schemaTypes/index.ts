@@ -21,6 +21,114 @@ const localizedText = defineType({
   ],
 });
 
+const speciesLandingPageContent = defineType({
+  name: "speciesLandingPageContent",
+  title: "Species landing page content",
+  type: "object",
+  fields: [
+    defineField({
+      name: "seoTitle",
+      title: "SEO title",
+      type: "localizedString",
+      description: "Use the species name and target region near the beginning.",
+    }),
+    defineField({
+      name: "seoDescription",
+      title: "SEO description",
+      type: "localizedText",
+    }),
+    defineField({
+      name: "eyebrow",
+      title: "Eyebrow",
+      type: "localizedString",
+    }),
+    defineField({
+      name: "title",
+      title: "Main heading (H1)",
+      type: "localizedString",
+    }),
+    defineField({
+      name: "introduction",
+      title: "Introduction",
+      type: "localizedText",
+    }),
+    defineField({
+      name: "animalsLink",
+      title: "Link to animal collection",
+      type: "localizedString",
+    }),
+    defineField({
+      name: "contactLink",
+      title: "Contact link",
+      type: "localizedString",
+    }),
+    defineField({
+      name: "approachEyebrow",
+      title: "Breeding approach eyebrow",
+      type: "localizedString",
+    }),
+    defineField({
+      name: "approachTitle",
+      title: "Breeding approach heading",
+      type: "localizedString",
+    }),
+    defineField({
+      name: "approachText",
+      title: "Breeding approach text",
+      type: "localizedText",
+      description:
+        "Focus on breeding values and animal welfare. Keep care and preparation advice for the guides section.",
+    }),
+    defineField({
+      name: "collectionEyebrow",
+      title: "Animal collection eyebrow",
+      type: "localizedString",
+    }),
+    defineField({
+      name: "collectionTitle",
+      title: "Animal collection heading",
+      type: "localizedString",
+    }),
+    defineField({
+      name: "collectionText",
+      title: "Animal collection text",
+      type: "localizedText",
+    }),
+    defineField({
+      name: "noAnimals",
+      title: "Empty animal collection message",
+      type: "localizedText",
+    }),
+    defineField({
+      name: "guidesEyebrow",
+      title: "Guides eyebrow",
+      type: "localizedString",
+    }),
+    defineField({
+      name: "guidesTitle",
+      title: "Guides heading",
+      type: "localizedString",
+    }),
+    defineField({
+      name: "guidesText",
+      title: "Guides introduction",
+      type: "localizedText",
+      description:
+        "Briefly introduce the practical species guides; avoid repeating the breeding approach text.",
+    }),
+    defineField({
+      name: "noGuides",
+      title: "Empty guides message",
+      type: "localizedText",
+    }),
+    defineField({
+      name: "viewAllGuides",
+      title: "View all guides link",
+      type: "localizedString",
+    }),
+  ],
+});
+
 const species = defineType({
   name: "species",
   title: "Species",
@@ -328,6 +436,30 @@ const siteSettings = defineType({
       ],
     }),
     defineField({
+      name: "geckoLandingImage",
+      title: "Crested gecko page and home tile background",
+      type: "image",
+      description:
+        "Used only as the background image on the crested gecko landing page and its homepage tile. Leave empty to use the plain background.",
+    }),
+    defineField({
+      name: "cornSnakeLandingImage",
+      title: "Corn snake page and home tile background",
+      type: "image",
+      description:
+        "Used only as the background image on the corn snake landing page and its homepage tile. Leave empty to use the plain background.",
+    }),
+    defineField({
+      name: "geckoLandingPage",
+      title: "Crested gecko landing page copy",
+      type: "speciesLandingPageContent",
+    }),
+    defineField({
+      name: "cornSnakeLandingPage",
+      title: "Corn snake landing page copy",
+      type: "speciesLandingPageContent",
+    }),
+    defineField({
       name: "historyEyebrow",
       title: "History eyebrow",
       type: "localizedString",
@@ -421,6 +553,7 @@ const siteSettings = defineType({
 export const schemaTypes = [
   localizedString,
   localizedText,
+  speciesLandingPageContent,
   localizedRichText,
   species,
   guideCategory,

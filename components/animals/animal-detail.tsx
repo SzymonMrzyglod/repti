@@ -6,6 +6,7 @@ import {
   X,
   ZoomIn,
 } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 import PageHeader from "@/components/layout/page-header";
 import { ContactFormModal } from "@/components/contact/contact-form";
 import Eyebrow from "@/components/ui/eyebrow";
@@ -76,6 +77,7 @@ function useSwipe(onSwipe: (direction: 1 | -1) => void) {
 
 const MAX_ZOOM = 4;
 const DOUBLE_TAP_ZOOM = 2.5;
+const speciesReturnPaths = new Set(["/crested-geckos/", "/corn-snakes/"]);
 
 // Touch gestures for the lightbox: pinch to zoom, drag to pan while zoomed,
 // double-tap to toggle zoom and horizontal swipe to change photo at 1x.
@@ -230,6 +232,10 @@ function useZoomGestures(onSwipe: (direction: 1 | -1) => void) {
 
 export default function AnimalDetail({ animal }: AnimalDetailProps) {
   const { locale } = useLocale();
+  const [searchParams] = useSearchParams();
+  const returnTo = searchParams.get("returnTo");
+  const returnToSpeciesPage =
+    returnTo && speciesReturnPaths.has(returnTo) ? returnTo : null;
   const translations = getTranslations(locale);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [contactOpen, setContactOpen] = useState(false);
@@ -317,8 +323,12 @@ export default function AnimalDetail({ animal }: AnimalDetailProps) {
   return (
     <main className={`${pageShellClassName} pb-20 max-[800px]:pt-[18px] max-[800px]:pb-12`}>
       <PageHeader
-        backTo="/#animals"
-        backLabel={translations.animal.backToCollection}
+        backTo={returnToSpeciesPage || "/#animals"}
+        backLabel={
+          returnToSpeciesPage
+            ? translations.guides.backToSpeciesPage
+            : translations.animal.backToCollection
+        }
         className="mb-16 max-[800px]:mb-9"
       />
       <section className="mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)_minmax(360px,0.9fr)] items-center gap-[clamp(40px,7vw,120px)] max-[800px]:grid-cols-1 max-[800px]:gap-[34px]">

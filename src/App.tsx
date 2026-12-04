@@ -5,6 +5,7 @@ import {
   useRef,
 } from "react";
 import {
+  Navigate,
   Link,
   Route,
   Routes,
@@ -24,6 +25,7 @@ import {
   type Guide,
 } from "@/components/guides/guide-pages";
 import HomePage from "@/components/home/home-page";
+import SpeciesPage from "@/components/species/species-page";
 import {
   pageShellClassName,
   spacedTextLinkClassName,
@@ -47,6 +49,7 @@ import {
   clearGuidesListScrollRestore,
   requestGuidesListScrollRestore,
 } from "@/lib/guides-view-state";
+import { clearSpeciesPageScrollRestore } from "@/lib/species-view-state";
 
 function HomeRoute() {
   const { locale } = useLocale();
@@ -452,22 +455,81 @@ function GuideRoute() {
 }
 
 export default function App() {
-  const { pathname } = useLocation();
-  const previousPathname = useRef(pathname);
+  const { pathname, search } = useLocation();
+  const previousLocation = useRef({ pathname, search });
 
   useLayoutEffect(() => {
-    const previousPath = previousPathname.current;
-    if (previousPath === pathname) return;
-    previousPathname.current = pathname;
+    const { pathname: previousPath, search: previousSearch } =
+      previousLocation.current;
+    if (previousPath === pathname) {
+      previousLocation.current = { pathname, search };
+      return;
+    }
+    previousLocation.current = { pathname, search };
 
     const currentRoute = pathname.replace(/\/+$/, "");
     const previousRoute = previousPath.replace(/\/+$/, "");
+    const currentReturnRoute = new URLSearchParams(search)
+      .get("returnTo")
+      ?.replace(/\/+$/, "");
+    const previousReturnRoute = new URLSearchParams(previousSearch)
+      .get("returnTo")
+      ?.replace(/\/+$/, "");
+    const isSpeciesRoute =
+      currentRoute === "/crested-geckos" || currentRoute === "/corn-snakes";
+    const wasSpeciesRoute =
+      previousRoute === "/crested-geckos" || previousRoute === "/corn-snakes";
+    const isAnimalRoute = currentRoute.startsWith("/animal/");
+    const wasAnimalRoute = previousRoute.startsWith("/animal/");
+    const isGuidesListRoute = currentRoute === "/guides";
+    const wasGuidesListRoute = previousRoute === "/guides";
+    const isGuideDetailRoute =
+      currentRoute.startsWith("/guides/") && currentRoute !== "/guides";
+    const wasGuideDetailRoute =
+      previousRoute.startsWith("/guides/") && previousRoute !== "/guides";
+    const leavingSpeciesForGuidesList =
+      wasSpeciesRoute &&
+      isGuidesListRoute &&
+      currentReturnRoute === previousRoute;
+    const returningFromGuidesListToSpecies =
+      wasGuidesListRoute &&
+      isSpeciesRoute &&
+      previousReturnRoute === currentRoute;
+    const leavingSpeciesForAnimal =
+      wasSpeciesRoute &&
+      isAnimalRoute &&
+      currentReturnRoute === previousRoute;
+    const returningFromAnimalToSpecies =
+      wasAnimalRoute &&
+      isSpeciesRoute &&
+      previousReturnRoute === currentRoute;
+
+    if (
+      !(
+        (wasSpeciesRoute && isGuideDetailRoute) ||
+        (wasGuideDetailRoute && isSpeciesRoute) ||
+        leavingSpeciesForGuidesList ||
+        returningFromGuidesListToSpecies ||
+        leavingSpeciesForAnimal ||
+        returningFromAnimalToSpecies
+      )
+    ) {
+      clearSpeciesPageScrollRestore();
+    }
+
     if (currentRoute === "/guides" && previousRoute.startsWith("/guides/")) {
       requestGuidesListScrollRestore();
       return;
     }
 
-    if (currentRoute !== "/guides" && !currentRoute.startsWith("/guides/")) return;
+    if (
+      currentRoute !== "/guides" &&
+      !currentRoute.startsWith("/guides/") &&
+      !isSpeciesRoute &&
+      !isAnimalRoute
+    ) {
+      return;
+    }
     clearGuidesListScrollRestore();
 
     const root = document.documentElement;
@@ -480,6 +542,22 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<HomeRoute />} />
+      <Route
+        path="/gekony-orzesione"
+        element={<Navigate to="/crested-geckos/" replace />}
+      />
+      <Route
+        path="/weze-zbozowe"
+        element={<Navigate to="/corn-snakes/" replace />}
+      />
+      <Route
+        path="/crested-geckos"
+        element={<SpeciesPage speciesKey="geckos" />}
+      />
+      <Route
+        path="/corn-snakes"
+        element={<SpeciesPage speciesKey="cornSnakes" />}
+      />
       <Route path="/guides" element={<GuidesRoute />} />
       <Route path="/guides/:id" element={<GuideRoute />} />
       <Route path="/animal/:name" element={<AnimalRoute />} />

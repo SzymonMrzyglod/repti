@@ -4,7 +4,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 import react from "@vitejs/plugin-react";
-import { renderGuidePage, renderHomePage, withHomeMeta } from "./seo-plugin.mjs";
+import {
+  renderGuidePage,
+  renderHomePage,
+  renderSpeciesPage,
+  renderSpeciesRedirectPage,
+  withHomeMeta,
+} from "./seo-plugin.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const template = `<html><head><title>Old</title>
@@ -36,8 +42,10 @@ const guide = {
 let server;
 let renderGuide;
 let renderHome;
+let renderSpecies;
 let sanityImageSrcSet;
 let sanityHeroSizes;
+let speciesViewState;
 before(async () => {
   server = await createServer({
     configFile: false,
@@ -49,7 +57,9 @@ before(async () => {
   });
   ({ renderGuide } = await server.ssrLoadModule("/scripts/render-guide.tsx"));
   ({ renderHome } = await server.ssrLoadModule("/scripts/render-home.tsx"));
+  ({ renderSpecies } = await server.ssrLoadModule("/scripts/render-species.tsx"));
   ({ sanityImageSrcSet, sanityHeroSizes } = await server.ssrLoadModule("/lib/sanity-image.ts"));
+  speciesViewState = await server.ssrLoadModule("/lib/species-view-state.ts");
 });
 after(async () => {
   await server?.close();
@@ -74,8 +84,267 @@ test("guide HTML contains the actual formatted article and safe snapshot", () =>
   assert.doesNotMatch(snapshot[1], /<\/script>/i);
 });
 
+test("guide detail returns to its originating species page", () => {
+  const speciesDetail = renderGuide(guide, "?returnTo=%2Fcrested-geckos%2F");
+  const speciesHeader = speciesDetail.match(/<header[\s\S]*?<\/header>/)?.[0];
+  assert.ok(speciesHeader);
+  assert.match(speciesHeader, /href="\/crested-geckos\/"/);
+  assert.match(speciesHeader, /Wróć do strony gatunku/);
+
+  const legacySpeciesDetail = renderGuide(
+    guide,
+    "?returnTo=%2Fgekony-orzesione%2F",
+  );
+  const legacySpeciesHeader = legacySpeciesDetail.match(/<header[\s\S]*?<\/header>/)?.[0];
+  assert.ok(legacySpeciesHeader);
+  assert.match(legacySpeciesHeader, /href="\/crested-geckos\/"/);
+
+  const filteredListDetail = renderGuide(guide, "?species=snake-species");
+  const filteredListHeader = filteredListDetail.match(/<header[\s\S]*?<\/header>/)?.[0];
+  assert.ok(filteredListHeader);
+  assert.match(filteredListHeader, /href="\/guides\/\?species=snake-species"/);
+
+  const unsafeReturnDetail = renderGuide(
+    guide,
+    "?returnTo=https%3A%2F%2Fexample.com",
+  );
+  const unsafeReturnHeader = unsafeReturnDetail.match(/<header[\s\S]*?<\/header>/)?.[0];
+  assert.ok(unsafeReturnHeader);
+  assert.match(unsafeReturnHeader, /href="\/guides\/"/);
+  assert.doesNotMatch(unsafeReturnHeader, /href="https:\/\/example\.com"/);
+});
+
+test("species page scroll restoration is one-time and route-specific", () => {
+  const originalDescriptor = Object.getOwnPropertyDescriptor(
+    globalThis,
+    "sessionStorage",
+  );
+  const values = new Map();
+  Object.defineProperty(globalThis, "sessionStorage", {
+    configurable: true,
+    value: {
+      getItem: (key) => values.get(key) ?? null,
+      setItem: (key, value) => values.set(key, String(value)),
+      removeItem: (key) => values.delete(key),
+    },
+  });
+
+  try {
+    speciesViewState.saveSpeciesPageScrollPosition("/crested-geckos/", 840);
+    assert.equal(
+      speciesViewState.consumeSpeciesPageScrollRestore("/corn-snakes/"),
+      null,
+    );
+    assert.equal(
+      speciesViewState.consumeSpeciesPageScrollRestore("/crested-geckos/"),
+      840,
+    );
+    assert.equal(
+      speciesViewState.consumeSpeciesPageScrollRestore("/crested-geckos/"),
+      null,
+    );
+
+    speciesViewState.saveSpeciesPageScrollPosition("/corn-snakes/", 460);
+    speciesViewState.clearSpeciesPageScrollRestore();
+    assert.equal(
+      speciesViewState.consumeSpeciesPageScrollRestore("/corn-snakes/"),
+      null,
+    );
+  } finally {
+    if (originalDescriptor) {
+      Object.defineProperty(globalThis, "sessionStorage", originalDescriptor);
+    } else {
+      delete globalThis.sessionStorage;
+    }
+  }
+});
+
+test("legacy species URLs immediately redirect to their English canonical URLs", () => {
+  const redirectTemplate = template.replace(
+    "</head>",
+    '<meta name="robots" content="index, follow" /></head>',
+  );
+  const html = renderSpeciesRedirectPage(
+    redirectTemplate,
+    "/crested-geckos/",
+  );
+  assert.match(html, /http-equiv="refresh" content="0;url=\/crested-geckos\/"/);
+  assert.match(html, /rel="canonical" href="https:\/\/o-ty-gadzie\.pl\/crested-geckos\/"/);
+  assert.match(html, /name="robots" content="noindex, follow"/);
+  assert.match(html, /href="\/crested-geckos\/">Przejdź do nowej strony/);
+  assert.throws(
+    () => renderSpeciesRedirectPage(redirectTemplate, "https://example.com/"),
+    /site-relative path/,
+  );
+});
+
 test("missing root element fails the build instead of publishing an empty guide", () => {
   assert.throws(() => renderGuidePage("<html></html>", guide, renderGuide), /root element not found/);
+});
+
+test("species landing pages render distinct content, animal links and SEO metadata", () => {
+  const speciesTemplate = template.replace(
+    "</head>",
+    `<meta property="og:title" content="Old" />
+<meta property="og:description" content="Old" />
+<meta property="og:url" content="https://example.com/" />
+<meta name="twitter:title" content="Old" />
+<meta name="twitter:description" content="Old" /></head>`,
+  );
+  const data = {
+    settings: {
+      geckoLandingImageUrl: "https://example.com/gecko-background.jpg",
+      cornSnakeLandingImageUrl: "https://example.com/snake-background.jpg",
+    },
+    reptiles: [
+      {
+        _id: "gecko-test",
+        name: { pl: "Gekon testowy", en: "Test gecko" },
+        speciesLatinName: "Correlophus ciliatus",
+        speciesName: { pl: "Gekon orzęsiony", en: "Crested gecko" },
+        morph: { pl: "Lilly White", en: "Lilly White" },
+        sex: { pl: "Samiec", en: "Male" },
+        weight: "10g",
+        status: "available",
+        imageUrl: "https://example.com/gecko.jpg",
+      },
+    ],
+    guides: [
+      ...[1, 2, 3, 4].map((number) => ({
+        _id: `gecko-guide-${number}`,
+        title: { pl: `Poradnik gekona ${number}` },
+        speciesId: "gecko-species",
+        speciesName: { pl: "Gekon orzęsiony" },
+        speciesLatinName: "Correlophus ciliatus",
+      })),
+      {
+        _id: "snake-guide-1",
+        title: { pl: "Poradnik węża zbożowego" },
+        speciesId: "snake-species",
+        speciesName: { pl: "Wąż zbożowy" },
+        speciesLatinName: "Pantherophis guttatus",
+      },
+    ],
+  };
+  const speciesPages = [
+    {
+      key: "geckos",
+      path: "crested-geckos",
+      title: "Hodowla gekonów orzęsionych na Śląsku | O ty gadzie!",
+      description: "Hodowla gekonów w Jastrzębiu-Zdroju.",
+    },
+    {
+      key: "cornSnakes",
+      path: "corn-snakes",
+      title: "Hodowla węży zbożowych na Śląsku | O ty gadzie!",
+      description: "Hodowla węży w Jastrzębiu-Zdroju.",
+    },
+  ];
+
+  const geckoHtml = renderSpeciesPage(
+    speciesTemplate,
+    speciesPages[0],
+    data,
+    renderSpecies,
+  );
+  assert.match(geckoHtml, /<title>Hodowla gekonów orzęsionych na Śląsku \| O ty gadzie!<\/title>/);
+  assert.match(geckoHtml, /rel="canonical" href="https:\/\/o-ty-gadzie\.pl\/crested-geckos\/"/);
+  assert.match(geckoHtml, /<h1[^>]*>Gekony orzęsione — hodowla z troską na Śląsku<\/h1>/);
+  assert.match(geckoHtml, /<button[^>]*>Zapytaj o hodowlę/);
+  assert.doesNotMatch(geckoHtml, /href="\/contact\/"/);
+  assert.match(geckoHtml, /Dobrostan jest najważniejszy na każdym etapie\./);
+  assert.match(geckoHtml, /Poradniki gatunkowe/);
+  assert.match(geckoHtml, /Poradniki o gekonie orzęsionym\./);
+  assert.match(geckoHtml, /Praktyczne wskazówki dotyczące terrarium, żywienia i codziennej opieki nad gekonem orzęsionym\./);
+  assert.match(geckoHtml, /<img[^>]*src="https:\/\/example\.com\/gecko-background\.jpg"[^>]*aria-hidden="true"/);
+  assert.match(
+    geckoHtml,
+    /href="\/animal\/gecko-test\/\?returnTo=%2Fcrested-geckos%2F"/,
+  );
+  const geckoPage = geckoHtml.split('<script id="species-snapshot"')[0];
+  assert.match(geckoPage, /Gekony orzęsione · Jastrzębie-Zdrój/);
+  assert.match(geckoPage, /Nasze gekony/);
+  assert.match(geckoPage, /<section id="species-animals" class="bg-ivory/);
+  assert.match(geckoPage, /<section id="species-guides" class="bg-forest/);
+  assert.match(geckoPage, /<h3[^>]*>Poradnik gekona 1<\/h3>/);
+  assert.match(geckoPage, /<h3[^>]*>Poradnik gekona 2<\/h3>/);
+  assert.match(geckoPage, /<h3[^>]*>Poradnik gekona 3<\/h3>/);
+  assert.doesNotMatch(geckoPage, /Poradnik gekona 4/);
+  assert.doesNotMatch(geckoPage, /Poradnik węża zbożowego/);
+  assert.match(
+    geckoPage,
+    /href="\/guides\/gecko-guide-1\/\?returnTo=%2Fcrested-geckos%2F"/,
+  );
+  assert.equal((geckoPage.match(/<h3[^>]*>Poradnik gekona \d+<\/h3>/g) || []).length, 3);
+  assert.match(
+    geckoPage,
+    /href="\/guides\/\?species=gecko-species&amp;returnTo=%2Fcrested-geckos%2F"[^>]*>Zobacz wszystkie poradniki/,
+  );
+
+  const snakeHtml = renderSpeciesPage(
+    speciesTemplate,
+    speciesPages[1],
+    data,
+    renderSpecies,
+  );
+  assert.match(snakeHtml, /<title>Hodowla węży zbożowych na Śląsku \| O ty gadzie!<\/title>/);
+  assert.match(snakeHtml, /rel="canonical" href="https:\/\/o-ty-gadzie\.pl\/corn-snakes\/"/);
+  assert.match(snakeHtml, /<h1[^>]*>Węże zbożowe — hodowla na Śląsku<\/h1>/);
+  assert.match(snakeHtml, /<button[^>]*>Zapytaj o hodowlę/);
+  assert.doesNotMatch(snakeHtml, /href="\/contact\/"/);
+  assert.match(snakeHtml, /Odpowiedzialna hodowla zaczyna się od potrzeb węża\./);
+  assert.match(snakeHtml, /Poradniki gatunkowe/);
+  assert.match(snakeHtml, /Poradniki o wężu zbożowym\./);
+  assert.match(snakeHtml, /Praktyczne wskazówki dotyczące terrarium, żywienia i codziennej opieki nad wężem zbożowym\./);
+  assert.match(snakeHtml, /<img[^>]*src="https:\/\/example\.com\/snake-background\.jpg"[^>]*aria-hidden="true"/);
+  assert.match(snakeHtml, /Nie ma teraz profili węży zbożowych/);
+  const snakePage = snakeHtml.split('<script id="species-snapshot"')[0];
+  assert.match(snakePage, /<h3[^>]*>Poradnik węża zbożowego<\/h3>/);
+  assert.doesNotMatch(snakePage, /Poradnik gekona/);
+  assert.match(
+    snakePage,
+    /href="\/guides\/\?species=snake-species&amp;returnTo=%2Fcorn-snakes%2F"[^>]*>Zobacz wszystkie poradniki/,
+  );
+  assert.doesNotMatch(
+    snakeHtml.split('<script id="species-snapshot"')[0],
+    /<img[^>]*src="https:\/\/example\.com\/gecko-background\.jpg"[^>]*aria-hidden="true"/,
+  );
+  assert.match(snakeHtml, /id="species-snapshot" type="application\/json"/);
+
+  const editableData = {
+    ...data,
+    settings: {
+      ...data.settings,
+      geckoLandingPage: {
+        seoTitle: { pl: "Tytuł SEO z CMS" },
+        seoDescription: { pl: "Opis SEO z CMS & Jastrzębie-Zdrój" },
+        eyebrow: { pl: "GEKONY ORZĘSIONE · JASTRZĘBIE-ZDRÓJ" },
+        collectionEyebrow: { pl: "NASZE GEKONY" },
+        guidesEyebrow: { pl: "PORADNIKI GATUNKOWE" },
+        title: { pl: "Nagłówek z CMS" },
+        introduction: { pl: "Wprowadzenie z CMS." },
+        approachText: { pl: "Podejście hodowlane z CMS." },
+        guidesTitle: { pl: "Poradniki z CMS" },
+      },
+    },
+  };
+  const editableHtml = renderSpeciesPage(
+    speciesTemplate,
+    speciesPages[0],
+    editableData,
+    renderSpecies,
+  );
+  assert.match(editableHtml, /<title>Tytuł SEO z CMS<\/title>/);
+  assert.match(editableHtml, /name="description" content="Opis SEO z CMS &amp; Jastrzębie-Zdrój"/);
+  assert.match(editableHtml, /<h1[^>]*>Nagłówek z CMS<\/h1>/);
+  assert.match(editableHtml, /Gekony orzęsione · Jastrzębie-Zdrój/);
+  assert.match(editableHtml, /Nasze gekony/);
+  assert.match(editableHtml, /Poradniki gatunkowe/);
+  const editablePage = editableHtml.split('<script id="species-snapshot"')[0];
+  assert.doesNotMatch(editablePage, /GEKONY ORZĘSIONE · JASTRZĘBIE-ZDRÓJ/);
+  assert.match(editableHtml, /Wprowadzenie z CMS\./);
+  assert.match(editableHtml, /Podejście hodowlane z CMS\./);
+  assert.match(editableHtml, /<h3[^>]*>Poradniki z CMS<\/h3>/);
 });
 
 test("homepage metadata uses published CMS values and escapes HTML", () => {
@@ -147,12 +416,15 @@ test("homepage renders CMS content, animal links and a safe snapshot", () => {
       heroText: { pl: "Gekony orzęsione i węże zbożowe" },
       historyText: { pl: "Jastrzębie-Zdrój </script><script>alert(1)</script>" },
       seoTitle: { pl: "Hodowla na Śląsku" },
+      geckoLandingImageUrl: "https://example.com/gecko-background.jpg",
+      cornSnakeLandingImageUrl: "https://example.com/snake-background.jpg",
     },
     reptiles: [{
       _id: "animal-test",
       name: { pl: "Gekon testowy" },
       speciesId: "species-test",
       speciesName: { pl: "Gekon orzęsiony" },
+      speciesLatinName: "Correlophus ciliatus",
       morph: { pl: "Harlequin" },
       status: "available",
       imageUrl: "https://example.com/gecko.jpg",
@@ -165,6 +437,20 @@ test("homepage renders CMS content, animal links and a safe snapshot", () => {
   assert.match(html, /<h1[^>]*>Nasza hodowla<\/h1>/);
   assert.match(html, /Gekony orzęsione i węże zbożowe/);
   assert.match(html, /Jastrzębie-Zdrój &lt;\/script&gt;/);
+  assert.match(html, /href="\/crested-geckos\/"/);
+  assert.match(html, /href="\/corn-snakes\/"/);
+  assert.match(
+    html,
+    /<img src="https:\/\/example\.com\/gecko-background\.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"/,
+  );
+  assert.match(
+    html,
+    /<img src="https:\/\/example\.com\/snake-background\.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"/,
+  );
+  assert.doesNotMatch(
+    html,
+    /<img src="https:\/\/example\.com\/gecko\.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"/,
+  );
   assert.match(html, /href="\/animal\/animal-test\/"/);
   assert.match(html, /href="\/guides\/test\/">Poradnik gekona/);
   const snapshot = html.match(/<script id="home-snapshot" type="application\/json">([\s\S]*?)<\/script>/);
