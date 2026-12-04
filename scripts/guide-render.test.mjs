@@ -250,12 +250,13 @@ test("species landing pages render distinct content, animal links and SEO metada
   assert.match(geckoHtml, /<title>Hodowla gekonów orzęsionych na Śląsku \| O ty gadzie!<\/title>/);
   assert.match(geckoHtml, /rel="canonical" href="https:\/\/o-ty-gadzie\.pl\/crested-geckos\/"/);
   assert.match(geckoHtml, /<h1[^>]*>Gekony orzęsione — hodowla z troską na Śląsku<\/h1>/);
-  assert.match(geckoHtml, /<button[^>]*>Zapytaj o hodowlę/);
+  assert.doesNotMatch(geckoHtml, /Zapytaj o hodowlę|Ask about our breeding/);
   assert.doesNotMatch(geckoHtml, /href="\/contact\/"/);
-  assert.match(geckoHtml, /Dobrostan jest najważniejszy na każdym etapie\./);
-  assert.match(geckoHtml, /Poradniki gatunkowe/);
-  assert.match(geckoHtml, /Poradniki o gekonie orzęsionym\./);
-  assert.match(geckoHtml, /Praktyczne wskazówki dotyczące terrarium, żywienia i codziennej opieki nad gekonem orzęsionym\./);
+  assert.match(geckoHtml, /<h2[^>]*>Poradniki o gekonie orzęsionym\.<\/h2>/);
+  assert.doesNotMatch(
+    geckoHtml,
+    /Dobrostan jest najważniejszy|Poradniki gatunkowe|Praktyczne wskazówki dotyczące terrarium/,
+  );
   assert.match(geckoHtml, /<img[^>]*src="https:\/\/example\.com\/gecko-background\.jpg"[^>]*aria-hidden="true"/);
   assert.match(
     geckoHtml,
@@ -290,12 +291,13 @@ test("species landing pages render distinct content, animal links and SEO metada
   assert.match(snakeHtml, /<title>Hodowla węży zbożowych na Śląsku \| O ty gadzie!<\/title>/);
   assert.match(snakeHtml, /rel="canonical" href="https:\/\/o-ty-gadzie\.pl\/corn-snakes\/"/);
   assert.match(snakeHtml, /<h1[^>]*>Węże zbożowe — hodowla na Śląsku<\/h1>/);
-  assert.match(snakeHtml, /<button[^>]*>Zapytaj o hodowlę/);
+  assert.doesNotMatch(snakeHtml, /Zapytaj o hodowlę|Ask about our breeding/);
   assert.doesNotMatch(snakeHtml, /href="\/contact\/"/);
-  assert.match(snakeHtml, /Odpowiedzialna hodowla zaczyna się od potrzeb węża\./);
-  assert.match(snakeHtml, /Poradniki gatunkowe/);
-  assert.match(snakeHtml, /Poradniki o wężu zbożowym\./);
-  assert.match(snakeHtml, /Praktyczne wskazówki dotyczące terrarium, żywienia i codziennej opieki nad wężem zbożowym\./);
+  assert.match(snakeHtml, /<h2[^>]*>Poradniki o wężu zbożowym\.<\/h2>/);
+  assert.doesNotMatch(
+    snakeHtml,
+    /Odpowiedzialna hodowla zaczyna się od potrzeb węża|Poradniki gatunkowe|Praktyczne wskazówki dotyczące terrarium/,
+  );
   assert.match(snakeHtml, /<img[^>]*src="https:\/\/example\.com\/snake-background\.jpg"[^>]*aria-hidden="true"/);
   assert.match(snakeHtml, /Nie ma teraz profili węży zbożowych/);
   const snakePage = snakeHtml.split('<script id="species-snapshot"')[0];
@@ -320,7 +322,6 @@ test("species landing pages render distinct content, animal links and SEO metada
         seoDescription: { pl: "Opis SEO z CMS & Jastrzębie-Zdrój" },
         eyebrow: { pl: "GEKONY ORZĘSIONE · JASTRZĘBIE-ZDRÓJ" },
         collectionEyebrow: { pl: "NASZE GEKONY" },
-        guidesEyebrow: { pl: "PORADNIKI GATUNKOWE" },
         title: { pl: "Nagłówek z CMS" },
         introduction: { pl: "Wprowadzenie z CMS." },
         approachText: { pl: "Podejście hodowlane z CMS." },
@@ -339,12 +340,12 @@ test("species landing pages render distinct content, animal links and SEO metada
   assert.match(editableHtml, /<h1[^>]*>Nagłówek z CMS<\/h1>/);
   assert.match(editableHtml, /Gekony orzęsione · Jastrzębie-Zdrój/);
   assert.match(editableHtml, /Nasze gekony/);
-  assert.match(editableHtml, /Poradniki gatunkowe/);
+  assert.doesNotMatch(editableHtml, /Poradniki gatunkowe|PORADNIKI GATUNKOWE/);
   const editablePage = editableHtml.split('<script id="species-snapshot"')[0];
   assert.doesNotMatch(editablePage, /GEKONY ORZĘSIONE · JASTRZĘBIE-ZDRÓJ/);
   assert.match(editableHtml, /Wprowadzenie z CMS\./);
   assert.match(editableHtml, /Podejście hodowlane z CMS\./);
-  assert.match(editableHtml, /<h3[^>]*>Poradniki z CMS<\/h3>/);
+  assert.match(editableHtml, /<h2[^>]*>Poradniki z CMS<\/h2>/);
 });
 
 test("homepage metadata uses published CMS values and escapes HTML", () => {

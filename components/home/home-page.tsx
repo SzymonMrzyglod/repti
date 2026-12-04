@@ -38,17 +38,13 @@ type SpeciesLandingPageContent = {
   title?: Localized;
   introduction?: Localized;
   animalsLink?: Localized;
-  contactLink?: Localized;
   approachEyebrow?: Localized;
-  approachTitle?: Localized;
   approachText?: Localized;
   collectionEyebrow?: Localized;
   collectionTitle?: Localized;
   collectionText?: Localized;
   noAnimals?: Localized;
-  guidesEyebrow?: Localized;
   guidesTitle?: Localized;
-  guidesText?: Localized;
   noGuides?: Localized;
   viewAllGuides?: Localized;
 };
@@ -85,27 +81,6 @@ type HomePageProps = {
   initialShowAll?: boolean;
   initialFilter?: string;
 };
-
-function SectionNumber({
-  number,
-  tone = "light",
-}: {
-  number: string;
-  tone?: "light" | "dark";
-}) {
-  return (
-    <span
-      className={`font-mono text-[12px] tracking-[0.18em] ${
-        tone === "dark" ? "text-muted" : "text-[#e9e4d7]"
-      }`}
-    >
-      {number} <i className="mx-2 not-italic text-gold">/</i> 04
-    </span>
-  );
-}
-
-const sectionNumberPositionClassName =
-  "absolute right-[5.5vw] bottom-7 max-[700px]:hidden min-[2000px]:right-[calc((100vw-1680px)/2)]";
 
 export default function HomePage({
   animals,
@@ -195,7 +170,7 @@ export default function HomePage({
           brandName={settings?.brandName}
           logoUrl={settings?.logoUrl}
         />
-        <div className="relative z-[1] max-w-[720px] px-[5.5vw] pt-[150px] max-[700px]:flex max-[700px]:flex-1 max-[700px]:flex-col max-[700px]:justify-center pb-[60px] min-[2000px]:max-w-[1120px] max-[900px]:max-w-[650px] max-[700px]:px-[6vw] max-[700px]:pt-[110px] max-[700px]:pb-[48px]">
+        <div className="home-hero__content relative z-[1] max-w-[720px] px-[5.5vw] pt-[150px] max-[700px]:flex max-[700px]:flex-1 max-[700px]:flex-col max-[700px]:justify-center pb-[60px] min-[2000px]:max-w-[1120px] max-[900px]:max-w-[650px] max-[700px]:px-[6vw] max-[700px]:pt-[110px] max-[700px]:pb-[48px]">
           <Eyebrow>
             {localizedText(
               settings?.heroEyebrow,
@@ -217,7 +192,7 @@ export default function HomePage({
               translations.home.heroText,
             )}
           </p>
-          <div className="flex items-center justify-between gap-4">
+          <div className="home-hero__actions flex items-center justify-between gap-4">
             <a href="#animals" className={outlineButtonClassName}>
               <span className="max-[700px]:hidden">{translations.home.discoverAnimals}</span>
               <span className="min-[701px]:hidden">{translations.home.discoverAnimalsShort}</span>
@@ -230,20 +205,23 @@ export default function HomePage({
             >
               <ArrowDown size={18} strokeWidth={1.5} className="motion-safe:animate-bounce" aria-hidden="true" />
             </a>
+            <a
+              href="#philosophy"
+              aria-label={translations.home.scrollToDiscover}
+              className="group relative hidden items-center text-ivory/35 drop-shadow-[0_1px_5px_rgba(0,0,0,0.8)] transition-colors duration-300 hover:text-gold motion-reduce:transition-none min-[701px]:inline-flex"
+            >
+              <span
+                aria-hidden="true"
+                className="absolute bottom-full left-1/2 mb-1 h-5 w-px bg-gradient-to-b from-transparent to-current"
+              />
+              <ArrowDown
+                size={18}
+                strokeWidth={1.5}
+                className="motion-safe:animate-bounce"
+                aria-hidden="true"
+              />
+            </a>
           </div>
-        </div>
-        <div className="pointer-events-none absolute right-[5.5vw] bottom-[60px] left-[5.5vw] flex items-end justify-end min-[2000px]:mx-auto min-[2000px]:max-w-[1680px] max-[700px]:hidden">
-          <a
-            href="#philosophy"
-            aria-label={translations.home.scrollToDiscover}
-            className="pointer-events-auto group inline-flex flex-col items-center gap-2 text-ivory/35 drop-shadow-[0_1px_5px_rgba(0,0,0,0.8)] transition-colors duration-300 hover:text-gold motion-reduce:transition-none"
-          >
-            <span
-              aria-hidden="true"
-              className="h-8 w-px bg-gradient-to-b from-transparent to-current"
-            />
-            <ArrowDown size={16} strokeWidth={1.5} className="motion-safe:animate-bounce" aria-hidden="true" />
-          </a>
         </div>
       </section>
 
@@ -283,9 +261,6 @@ export default function HomePage({
             </a>
           </div>
         </div>
-        <span className={sectionNumberPositionClassName}>
-          <SectionNumber number="02" tone="dark" />
-        </span>
       </section>
 
       <section
@@ -423,9 +398,6 @@ export default function HomePage({
             </button>
           )}
         </div>
-        <span className={sectionNumberPositionClassName}>
-          <SectionNumber number="03" tone="dark" />
-        </span>
       </section>
 
       <section className="relative flex min-h-[580px] items-center overflow-hidden bg-forest text-ivory" id="care">
@@ -468,9 +440,6 @@ export default function HomePage({
             {translations.home.guidesLink} <ArrowUpRight size={16} />
           </Link>
         </div>
-        <span className={`${sectionNumberPositionClassName} z-[1]`}>
-          <SectionNumber number="04" />
-        </span>
       </section>
 
       <SiteFooter logoUrl={settings?.logoUrl} />
