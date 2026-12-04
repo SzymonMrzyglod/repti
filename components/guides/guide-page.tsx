@@ -1,6 +1,7 @@
 import { GuideDetailPage, type Guide } from "@/components/guides/guide-pages";
 import { localizedRichTextPlainText } from "@/components/ui/rich-text";
 import Seo from "@/components/seo";
+import { compactPageGutterClassName } from "@/components/ui/styles";
 import { useLocale } from "@/lib/locale-context";
 import { localizedText } from "@/lib/localized";
 import { SITE_NAME, absoluteUrl, truncate } from "@/lib/seo";
@@ -40,7 +41,10 @@ export default function GuidePage({
         }}
       />
       {refreshFailed && (
-        <p role="alert" className="mx-auto max-w-[1240px] px-[5vw] text-ink">
+        <p
+          role="alert"
+          className={`mx-auto max-w-[1240px] ${compactPageGutterClassName} text-ink`}
+        >
           {translations.guides.snapshotWarning}
         </p>
       )}

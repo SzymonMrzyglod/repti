@@ -6,7 +6,9 @@ import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
 import Eyebrow from "@/components/ui/eyebrow";
 import {
+  compactPageGutterClassName,
   outlineButtonClassName,
+  widePageGutterClassName,
   spacedTextLinkClassName,
   textLinkClassName,
 } from "@/components/ui/styles";
@@ -170,7 +172,7 @@ export default function HomePage({
           brandName={settings?.brandName}
           logoUrl={settings?.logoUrl}
         />
-        <div className="home-hero__content relative z-[1] flex flex-1 flex-col justify-center max-w-[720px] px-[5.5vw] pt-[150px] min-[2000px]:max-w-[1120px] max-[900px]:max-w-[650px] max-[700px]:px-[6vw] max-[700px]:pt-[110px]">
+        <div className={`home-hero__content relative z-[1] flex flex-1 flex-col justify-center max-w-[720px] ${compactPageGutterClassName} pt-[150px] min-[2000px]:max-w-[1120px] max-[900px]:max-w-[650px] max-[700px]:pt-[110px]`}>
           <Eyebrow>
             {localizedText(
               settings?.heroEyebrow,
@@ -225,7 +227,7 @@ export default function HomePage({
         </div>
       </section>
 
-      <section className="relative bg-ivory px-[11vw] pt-[120px] pb-[105px] max-[700px]:px-[7vw] max-[700px]:py-20" id="philosophy">
+      <section className={`relative bg-ivory ${widePageGutterClassName} pt-[120px] pb-[105px] max-[700px]:py-20`} id="philosophy">
         <Eyebrow tone="dark">
           {localizedText(
             settings?.historyEyebrow,
@@ -265,7 +267,7 @@ export default function HomePage({
 
       <section
         id="species"
-        className="bg-forest px-[11vw] pt-[120px] pb-[105px] text-ivory max-[700px]:px-[7vw] max-[700px]:py-20"
+        className={`bg-forest ${compactPageGutterClassName} pt-[120px] pb-[105px] text-ivory max-[700px]:py-20`}
       >
         <div className="mx-auto max-w-[1100px]">
           <Eyebrow>{translations.home.speciesEyebrow}</Eyebrow>
@@ -333,7 +335,7 @@ export default function HomePage({
         </div>
       </section>
 
-      <section className="relative bg-ivory px-[5.5vw] pt-[115px] pb-[85px] text-ink max-[700px]:px-[6vw] max-[700px]:py-20" id="animals">
+      <section className={`relative bg-ivory ${widePageGutterClassName} pt-[115px] pb-[85px] text-ink max-[700px]:py-20`} id="animals">
         <div className="mb-[68px] flex max-w-[1100px] items-end justify-between gap-x-[clamp(32px,6vw,88px)] max-[700px]:mb-[45px] max-[700px]:block">
           <div>
             <Eyebrow tone="dark">
@@ -414,7 +416,7 @@ export default function HomePage({
           aria-hidden="true"
           className="absolute inset-0 bg-[linear-gradient(90deg,rgba(15,34,24,0.94),rgba(15,34,24,0.7))]"
         />
-        <div className="relative z-[1] max-w-[820px] px-[11vw] py-20 max-[700px]:px-[7vw]">
+        <div className={`relative z-[1] max-w-[820px] ${compactPageGutterClassName} py-20`}>
           <Eyebrow>
             {localizedText(
               settings?.careEyebrow,

@@ -1,5 +1,11 @@
+export const compactPageGutterClassName =
+  "px-[5.5vw] max-[700px]:px-[6vw]";
+
+export const widePageGutterClassName =
+  "px-[11vw] max-[700px]:px-[7vw]";
+
 export const pageShellClassName =
-  "min-h-screen bg-ivory px-[5vw] pt-7 text-ink";
+  `min-h-screen bg-ivory ${compactPageGutterClassName} pt-7 text-ink`;
 
 const linkBaseClassName =
   "group inline-flex items-center gap-3 border-b border-gold/50 pb-[7px] text-[12px] font-medium uppercase tracking-[0.2em] transition-[color,border-color] duration-300 hover:border-gold hover:text-gold motion-reduce:transition-none [&>svg]:shrink-0 [&>svg]:transition-transform [&>svg]:duration-300 motion-reduce:[&>svg]:transition-none";

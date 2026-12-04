@@ -2,7 +2,10 @@ import { Camera, Mail, Phone } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { FooterContactForm } from "@/components/contact/contact-form";
 import Eyebrow from "@/components/ui/eyebrow";
-import { footerLinksClassName } from "@/components/ui/styles";
+import {
+  compactPageGutterClassName,
+  footerLinksClassName,
+} from "@/components/ui/styles";
 import BrandMark from "./brand-mark";
 import { useLocale } from "@/lib/locale-context";
 import { getTranslations } from "@/lib/translations";
@@ -13,7 +16,10 @@ export default function SiteFooter({ logoUrl }: { logoUrl?: string }) {
   const { pathname } = useLocation();
   const translations = getTranslations(locale);
   return (
-    <footer id="contact" className="bg-ivory px-[5.5vw] pt-[90px] pb-[25px]">
+    <footer
+      id="contact"
+      className={`bg-ivory ${compactPageGutterClassName} pt-[90px] pb-[25px]`}
+    >
       <div className="grid min-h-[310px] grid-cols-[0.45fr_2fr_1fr] gap-[5vw] max-[700px]:min-h-0 max-[700px]:grid-cols-1 max-[700px]:gap-y-[40px] max-[700px]:pb-8">
         <a
           href={pathname === "/" ? "#start" : "/#start"}

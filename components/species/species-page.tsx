@@ -7,7 +7,11 @@ import Seo from "@/components/seo";
 import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
 import Eyebrow, { sentenceCaseLabel } from "@/components/ui/eyebrow";
-import { outlineButtonClassName } from "@/components/ui/styles";
+import {
+  compactPageGutterClassName,
+  outlineButtonClassName,
+  widePageGutterClassName,
+} from "@/components/ui/styles";
 import { useLocale, type Locale } from "@/lib/locale-context";
 import { getTranslations } from "@/lib/translations";
 import {
@@ -237,7 +241,7 @@ export default function SpeciesPage({
       <main className="overflow-x-clip">
         <section
           id="start"
-          className="species-hero relative flex min-h-[min(760px,100svh)] flex-col overflow-hidden bg-forest px-[5.5vw] pt-[150px] pb-16 text-ivory max-[700px]:min-h-[max(600px,100svh)] max-[700px]:px-[6vw] max-[700px]:pt-[110px]"
+          className={`species-hero relative flex min-h-[max(600px,100svh)] flex-col overflow-hidden bg-forest ${compactPageGutterClassName} pt-[150px] pb-16 text-ivory max-[700px]:pt-[110px]`}
         >
           {heroImage && (
             <img
@@ -326,7 +330,7 @@ export default function SpeciesPage({
 
         <section
           id="species-animals"
-          className="bg-ivory px-[5.5vw] pt-[115px] pb-[85px] text-ink max-[700px]:px-[6vw] max-[700px]:py-20"
+          className={`bg-ivory ${widePageGutterClassName} pt-[115px] pb-[85px] text-ink max-[700px]:py-20`}
         >
           <div className="mx-auto max-w-[1240px]">
             <Eyebrow tone="dark">{copy.collectionEyebrow}</Eyebrow>
@@ -379,7 +383,7 @@ export default function SpeciesPage({
 
         <section
           id="species-guides"
-          className="bg-forest px-[5.5vw] pt-[120px] pb-[105px] text-ivory max-[700px]:px-[7vw] max-[700px]:py-20"
+          className={`bg-forest ${compactPageGutterClassName} pt-[120px] pb-[105px] text-ivory max-[700px]:py-20`}
         >
           <div className="mx-auto max-w-[1240px]">
             <Eyebrow>{copy.approachEyebrow}</Eyebrow>

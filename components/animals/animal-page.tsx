@@ -1,5 +1,6 @@
 import AnimalDetail from "@/components/animals/animal-detail";
 import Seo from "@/components/seo";
+import { compactPageGutterClassName } from "@/components/ui/styles";
 import { useLocale } from "@/lib/locale-context";
 import type { SanityReptile } from "@/lib/home-data";
 import { localizedText } from "@/lib/localized";
@@ -61,7 +62,7 @@ export default function AnimalPage({
       {refreshFailed && (
         <p
           role="alert"
-          className="fixed inset-x-0 bottom-0 z-[60] m-0 bg-ivory px-[5vw] py-3 text-ink shadow-lg"
+          className={`fixed inset-x-0 bottom-0 z-[60] m-0 bg-ivory ${compactPageGutterClassName} py-3 text-ink shadow-lg`}
         >
           {translations.animal.snapshotWarning}
         </p>
