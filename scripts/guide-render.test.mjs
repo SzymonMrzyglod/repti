@@ -250,7 +250,7 @@ test("species landing pages render distinct content, animal links and SEO metada
   assert.match(geckoHtml, /<title>Hodowla gekonów orzęsionych na Śląsku \| O ty gadzie!<\/title>/);
   assert.match(geckoHtml, /rel="canonical" href="https:\/\/o-ty-gadzie\.pl\/crested-geckos\/"/);
   assert.match(geckoHtml, /<h1[^>]*>Gekony orzęsione — hodowla z troską na Śląsku<\/h1>/);
-  assert.match(geckoHtml, /<button[^>]*>Zapytaj o hodowlę/);
+  assert.doesNotMatch(geckoHtml, /Zapytaj o hodowlę|Ask about our breeding/);
   assert.doesNotMatch(geckoHtml, /href="\/contact\/"/);
   assert.match(geckoHtml, /<h2[^>]*>Poradniki o gekonie orzęsionym\.<\/h2>/);
   assert.doesNotMatch(
@@ -291,7 +291,7 @@ test("species landing pages render distinct content, animal links and SEO metada
   assert.match(snakeHtml, /<title>Hodowla węży zbożowych na Śląsku \| O ty gadzie!<\/title>/);
   assert.match(snakeHtml, /rel="canonical" href="https:\/\/o-ty-gadzie\.pl\/corn-snakes\/"/);
   assert.match(snakeHtml, /<h1[^>]*>Węże zbożowe — hodowla na Śląsku<\/h1>/);
-  assert.match(snakeHtml, /<button[^>]*>Zapytaj o hodowlę/);
+  assert.doesNotMatch(snakeHtml, /Zapytaj o hodowlę|Ask about our breeding/);
   assert.doesNotMatch(snakeHtml, /href="\/contact\/"/);
   assert.match(snakeHtml, /<h2[^>]*>Poradniki o wężu zbożowym\.<\/h2>/);
   assert.doesNotMatch(

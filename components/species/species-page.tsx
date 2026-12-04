@@ -3,7 +3,6 @@ import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import AnimalCard from "@/components/animals/animal-card";
 import { GuideCard, type Guide } from "@/components/guides/guide-pages";
-import { ContactFormModal } from "@/components/contact/contact-form";
 import Seo from "@/components/seo";
 import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/layout/site-header";
@@ -88,7 +87,6 @@ function getSpeciesCopy(
     title: text(cmsCopy?.title, fallback.title),
     introduction: text(cmsCopy?.introduction, fallback.introduction),
     animalsLink: text(cmsCopy?.animalsLink, fallback.animalsLink),
-    contactLink: text(cmsCopy?.contactLink, fallback.contactLink),
     approachEyebrow: text(cmsCopy?.approachEyebrow, fallback.approachEyebrow),
     approachText: text(cmsCopy?.approachText, fallback.approachText),
     collectionEyebrow: text(cmsCopy?.collectionEyebrow, fallback.collectionEyebrow),
@@ -122,7 +120,6 @@ export default function SpeciesPage({
   const [guidesRefreshFailed, setGuidesRefreshFailed] = useState(false);
   const [guidesLoadFailed, setGuidesLoadFailed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [contactOpen, setContactOpen] = useState(false);
   const dataRef = useRef(data);
   dataRef.current = data;
   const copy = getSpeciesCopy(speciesKey, locale, data?.settings);
@@ -306,14 +303,6 @@ export default function SpeciesPage({
                     aria-hidden="true"
                   />
                 </a>
-                <button
-                  type="button"
-                  aria-haspopup="dialog"
-                  onClick={() => setContactOpen(true)}
-                  className="inline-flex cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-[12px] uppercase tracking-[0.16em] text-[#d0cec3] transition-colors hover:text-gold"
-                >
-                  {copy.contactLink} <ArrowUpRight size={15} />
-                </button>
                 <a
                   href="#species-animals"
                   aria-label={getTranslations(locale).home.scrollToDiscover}
@@ -466,10 +455,6 @@ export default function SpeciesPage({
             </div>
           </div>
         </section>
-        <ContactFormModal
-          open={contactOpen}
-          onClose={() => setContactOpen(false)}
-        />
         <SiteFooter logoUrl={settings?.logoUrl} />
       </main>
     </>

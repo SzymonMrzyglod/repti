@@ -58,11 +58,6 @@ const speciesLandingPageContent = defineType({
       type: "localizedString",
     }),
     defineField({
-      name: "contactLink",
-      title: "Contact link",
-      type: "localizedString",
-    }),
-    defineField({
       name: "approachEyebrow",
       title: "Breeding approach eyebrow",
       type: "localizedString",

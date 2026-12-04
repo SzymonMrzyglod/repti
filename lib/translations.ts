@@ -79,7 +79,6 @@ const translations = {
         introduction:
           "Prowadzimy hodowlę gekonów orzęsionych w Jastrzębiu-Zdroju. Poznaj nasze podejście, zobacz profile zwierząt i przygotuj się do świadomej opieki nad tym gatunkiem.",
         animalsLink: "Zobacz nasze gekony",
-        contactLink: "Zapytaj o hodowlę",
         approachEyebrow: "Odpowiedzialna hodowla",
         approachText:
           "W hodowli gekonów orzęsionych najważniejsze są potrzeby gatunku i dobro każdego osobnika. Udostępniamy profile naszych gekonów, a przed podjęciem decyzji zapraszamy do rozmowy o ich pochodzeniu i wymaganiach.",
@@ -109,7 +108,6 @@ const translations = {
         introduction:
           "W O ty gadzie! dzielimy się wiedzą o opiece nad wężami zbożowymi i pomagamy przyszłym opiekunom dobrze przygotować się na nowego podopiecznego. Nasza hodowla znajduje się w Jastrzębiu-Zdroju.",
         animalsLink: "Zobacz nasze węże",
-        contactLink: "Zapytaj o hodowlę",
         approachEyebrow: "Odpowiedzialna hodowla",
         approachText:
           "W hodowli węży zbożowych kierujemy się potrzebami gatunku i dobrem każdego osobnika. Udostępniamy profile naszych węży, a przed podjęciem decyzji zapraszamy do rozmowy o ich pochodzeniu i wymaganiach.",
@@ -301,7 +299,6 @@ const translations = {
         introduction:
           "We breed crested geckos in Jastrzębie-Zdrój, Poland. Learn about our approach, explore animal profiles and prepare for thoughtful care of this species.",
         animalsLink: "Explore our geckos",
-        contactLink: "Ask about our breeding",
         approachEyebrow: "Thoughtful breeding",
         approachText:
           "Our crested gecko breeding focuses on the needs of the species and the welfare of every animal. Explore our gecko profiles, and contact us to discuss their background and care requirements before making a decision.",
@@ -331,7 +328,6 @@ const translations = {
         introduction:
           "At O ty gadzie!, we share our knowledge of corn snake care and help future keepers prepare for a new animal. Our breeding program is based in Jastrzębie-Zdrój, Poland.",
         animalsLink: "Explore our snakes",
-        contactLink: "Ask about our breeding",
         approachEyebrow: "Thoughtful breeding",
         approachText:
           "Our corn snake breeding focuses on the needs of the species and the welfare of every animal. Explore our snake profiles, and contact us to discuss their background and care requirements before making a decision.",

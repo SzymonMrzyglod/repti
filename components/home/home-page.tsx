@@ -38,7 +38,6 @@ type SpeciesLandingPageContent = {
   title?: Localized;
   introduction?: Localized;
   animalsLink?: Localized;
-  contactLink?: Localized;
   approachEyebrow?: Localized;
   approachText?: Localized;
   collectionEyebrow?: Localized;
