@@ -142,10 +142,10 @@ export function GuideCard({
             {localizedRichTextPlainText(guide.excerpt, locale)}
           </p>
           <span
-            className={`mt-auto inline-flex items-center border-b border-gold pb-2 font-bold uppercase ${
+            className={`mt-auto inline-flex items-center border-b border-gold pb-2 uppercase ${
               isSpeciesVariant
-                ? "gap-2 whitespace-nowrap text-[10px] tracking-[0.1em] text-gold"
-                : "gap-[14px] text-[12px] tracking-[0.15em] text-forest"
+                ? "gap-2 whitespace-nowrap text-[10px] font-normal tracking-[0.1em] text-gold"
+                : "gap-[14px] text-[12px] font-bold tracking-[0.15em] text-forest"
             }`}
           >
             {translations.guides.readGuide} <ArrowUpRight size={15} />
