@@ -1,4 +1,5 @@
 import { Camera, Mail, Phone } from "lucide-react";
+import { useLocation } from "react-router-dom";
 import { FooterContactForm } from "@/components/contact/contact-form";
 import Eyebrow from "@/components/ui/eyebrow";
 import { footerLinksClassName } from "@/components/ui/styles";
@@ -9,12 +10,13 @@ import { getTranslations } from "@/lib/translations";
 export default function SiteFooter({ logoUrl }: { logoUrl?: string }) {
   const currentYear = new Date().getFullYear();
   const { locale } = useLocale();
+  const { pathname } = useLocation();
   const translations = getTranslations(locale);
   return (
     <footer id="contact" className="bg-ivory px-[5.5vw] pt-[90px] pb-[25px]">
       <div className="grid min-h-[310px] grid-cols-[0.45fr_2fr_1fr] gap-[5vw] max-[700px]:min-h-0 max-[700px]:grid-cols-1 max-[700px]:gap-y-[40px] max-[700px]:pb-8">
         <a
-          href="#start"
+          href={pathname === "/" ? "#start" : "/#start"}
           className="flex items-start gap-[11px] text-[12px] font-bold leading-[0.92] tracking-[0.17em] max-[700px]:hidden"
           aria-label={translations.footer.brandHome}
         >
@@ -83,7 +85,7 @@ export default function SiteFooter({ logoUrl }: { logoUrl?: string }) {
         </div>
       </div>
       <div className="flex justify-between border-t border-[#d5d5ca] pt-[17px] text-[9px] min-[701px]:text-[12px] tracking-[0.15em] text-[#999b90] max-[700px]:flex-wrap max-[700px]:gap-3 max-[700px]:leading-[1.4]">
-        <span>© {currentYear} O TY GADZIE</span>
+        <span>© {currentYear} O ty gadzie!</span>
         <span>{translations.footer.location}</span>
         <span>{translations.footer.tagline}</span>
       </div>

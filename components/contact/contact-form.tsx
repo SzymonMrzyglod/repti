@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft, ArrowUpRight, Check, MessageCircle, X } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -240,6 +240,7 @@ export function ContactFormModal({
   animal?: ContactAnimal;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   const { locale } = useLocale();
   const translations = getTranslations(locale);
   const content = translations.contact;
@@ -264,7 +265,7 @@ export function ContactFormModal({
     <dialog
       ref={dialogRef}
       className="m-auto max-h-[min(90dvh,900px)] w-[min(680px,calc(100vw-32px))] max-w-none border-0 bg-ivory p-[clamp(20px,3vw,36px)] text-ink shadow-[0_24px_90px_rgba(0,0,0,0.35)] backdrop:bg-[rgba(8,18,12,0.76)] backdrop:backdrop-blur-[4px] max-[760px]:max-h-[calc(100dvh-20px)] max-[760px]:w-[calc(100vw-20px)] max-[760px]:px-5 max-[760px]:py-6"
-      aria-labelledby="contact-modal-title"
+      aria-labelledby={titleId}
       onClose={onClose}
       onCancel={onClose}
       onKeyDown={(event) => {
@@ -282,7 +283,7 @@ export function ContactFormModal({
           <span className="grid h-[38px] w-[38px] flex-[0_0_auto] place-items-center bg-success-soft text-success">
             <Check size={20} />
           </span>
-          <h2 id="contact-modal-title" className="m-0 text-[clamp(36px,6vw,52px)] leading-none tracking-[-0.055em]">{content.successTitle}</h2>
+          <h2 id={titleId} className="m-0 text-[clamp(36px,6vw,52px)] leading-none tracking-[-0.055em]">{content.successTitle}</h2>
           <p className="m-0 leading-[1.5]">{content.success}</p>
           <button
             type="button"
@@ -305,7 +306,7 @@ export function ContactFormModal({
               <X size={20} />
             </button>
           </div>
-          <h2 id="contact-modal-title" className="mt-3 mb-2 text-[clamp(36px,5vw,50px)] leading-[0.95] tracking-[-0.055em]">{content.title}</h2>
+          <h2 id={titleId} className="mt-3 mb-2 text-[clamp(36px,5vw,50px)] leading-[0.95] tracking-[-0.055em]">{content.title}</h2>
           {animal && (
             <p className="mb-2 font-sans text-[14px] min-[701px]:text-[16px]">
               {animalName} ·{" "}

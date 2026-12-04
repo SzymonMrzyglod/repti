@@ -13,9 +13,10 @@ const query = `{
   "settings": ${siteSettingsQuery},
   "homeReptiles": ${reptilesQuery},
   "reptiles": *[_type == "reptile"]{_id, name, morph, description, "species": species->name.pl, "image": coalesce(image.asset->url, gallery[0].asset->url), _updatedAt},
-  "guides": *[_type == "guide"]{
+  "guides": *[_type == "guide"] | order(order asc, _createdAt desc){
     _id, title{pl, en}, excerpt{pl, en}, "category": categoryRef->name,
     "categoryId": categoryRef._ref, "speciesId": species._ref, "speciesName": species->name,
+    "speciesLatinName": species->latinName,
     readingTime, "image": image.asset->url,
     "imageUrl": image.asset->url + "?auto=format&fit=max&w=1200&q=84",
     body[]{..., "assetUrl": asset->url + "?auto=format&fit=max&w=1800&q=85"},
@@ -173,6 +174,55 @@ export function renderGuidePage(template, guide, renderGuide) {
   );
 }
 
+export function renderSpeciesPage(template, species, data, renderSpecies) {
+  const root = '<div id="root"></div>';
+  if (!template.includes(root)) {
+    throw new Error("[seo] Cannot render species page: root element not found in HTML template");
+  }
+  const cmsCopy =
+    species.key === "geckos"
+      ? data.settings?.geckoLandingPage
+      : data.settings?.cornSnakeLandingPage;
+  const url = `${SITE_URL}/${species.path}/`;
+  const snapshot = JSON.stringify(data).replace(/</g, "\\u003c");
+  return withMeta(template, {
+    title: pick(cmsCopy?.seoTitle) || species.title,
+    description: pick(cmsCopy?.seoDescription) || species.description,
+    url,
+  }).replace(
+    root,
+    `<div id="root">${renderSpecies(species.key, data)}</div>\n    <script id="species-snapshot" type="application/json">${snapshot}</script>`,
+  );
+}
+
+export function renderSpeciesRedirectPage(template, targetPath) {
+  const root = '<div id="root"></div>';
+  if (!template.includes(root)) {
+    throw new Error("[seo] Cannot render species redirect: root element not found in HTML template");
+  }
+  if (!targetPath.startsWith("/") || targetPath.startsWith("//")) {
+    throw new Error("[seo] Species redirect target must be a site-relative path");
+  }
+
+  const target = escapeHtml(targetPath);
+  return withMeta(template, {
+    title: `Strona przeniesiona | ${SITE_NAME}`,
+    url: `${SITE_URL}${targetPath}`,
+  })
+    .replace(
+      /<meta name="robots" content="[^"]*"\s*\/?>/,
+      '<meta name="robots" content="noindex, follow" />',
+    )
+    .replace(
+      "</head>",
+      `<meta http-equiv="refresh" content="0;url=${target}" />\n</head>`,
+    )
+    .replace(
+      root,
+      `<div id="root"><p>Ta strona ma nowy adres. <a href="${target}">Przejdź do nowej strony</a>.</p></div>`,
+    );
+}
+
 export function renderHomePage(template, data, renderHome, crawlLinks) {
   const root = '<div id="root"></div>';
   if (!template.includes(root)) {
@@ -211,6 +261,8 @@ export default function seoPlugin() {
       const urls = [
         { loc: `${SITE_URL}/`, lastmod: today, priority: "1.0" },
         { loc: `${SITE_URL}/guides/`, lastmod: today, priority: "0.7" },
+        { loc: `${SITE_URL}/crested-geckos/`, lastmod: today, priority: "0.8" },
+        { loc: `${SITE_URL}/corn-snakes/`, lastmod: today, priority: "0.8" },
       ];
 
       await writePage(outDir, "guides", withMeta(template, {
@@ -250,6 +302,14 @@ export default function seoPlugin() {
       }
 
       const crawlLinks = [
+        {
+          href: "/crested-geckos/",
+          label: "Hodowla gekonów orzęsionych",
+        },
+        {
+          href: "/corn-snakes/",
+          label: "Hodowla węży zbożowych",
+        },
         ...reptiles.map((reptile) => ({
           href: `/animal/${reptile._id}/`,
           label: [pick(reptile.name), pick(reptile.morph)].filter(Boolean).join(" — "),
@@ -271,10 +331,34 @@ export default function seoPlugin() {
         });
         try {
           const { renderHome } = await server.ssrLoadModule("/scripts/render-home.tsx");
+          const {
+            renderSpecies,
+            speciesPages,
+          } = await server.ssrLoadModule("/scripts/render-species.tsx");
           const homeData = { reptiles: homeReptiles, settings: settings || {} };
+          const speciesData = { ...homeData, guides };
           await fs.writeFile(
             path.join(outDir, "index.html"),
             renderHomePage(template, homeData, renderHome, crawlLinks),
+          );
+          for (const species of speciesPages) {
+            const html = renderSpeciesPage(
+              template,
+              species,
+              speciesData,
+              renderSpecies,
+            );
+            await writePage(outDir, species.path, html);
+          }
+          await writePage(
+            outDir,
+            "gekony-orzesione",
+            renderSpeciesRedirectPage(template, "/crested-geckos/"),
+          );
+          await writePage(
+            outDir,
+            "weze-zbozowe",
+            renderSpeciesRedirectPage(template, "/corn-snakes/"),
           );
           const { renderGuide } = await server.ssrLoadModule("/scripts/render-guide.tsx");
           for (const guide of guides) {

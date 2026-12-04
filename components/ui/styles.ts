@@ -20,7 +20,7 @@ export const outlineButtonClassName =
   "inline-flex w-fit max-w-full items-center gap-4 whitespace-nowrap border border-outline/40 px-6 py-[15px] text-[12px] font-medium uppercase tracking-[0.2em] transition-[color,background-color,border-color] duration-300 hover:border-cream hover:bg-cream hover:text-forest motion-reduce:transition-none";
 
 export const footerLinksClassName =
-  "flex flex-col gap-[14px] text-[11px] min-[701px]:text-[12px] text-muted [&>span]:mb-[10px] [&>span]:text-[9px] min-[701px]:[&>span]:text-[12px] [&>span]:uppercase [&>span]:tracking-[0.2em] [&>span]:text-muted-light [&>a]:flex [&>a]:items-center [&>a]:gap-2 [&>a]:[overflow-wrap:anywhere] [&>a]:transition-colors [&>a]:duration-200 [&>a:hover]:text-gold [&>a]:motion-reduce:transition-none";
+  "flex flex-col gap-[14px] text-[11px] min-[701px]:text-[12px] text-muted [&>span]:mb-[10px] [&>span]:text-[9px] min-[701px]:[&>span]:text-[12px] [&>span]:tracking-[0.2em] [&>span]:text-muted-light [&>a]:flex [&>a]:items-center [&>a]:gap-2 [&>a]:[overflow-wrap:anywhere] [&>a]:transition-colors [&>a]:duration-200 [&>a:hover]:text-gold [&>a]:motion-reduce:transition-none";
 
 export const formFieldClassName =
   "w-full rounded-none border border-ink/25 bg-transparent px-[14px] py-[13px] font-[inherit] text-inherit focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-2";

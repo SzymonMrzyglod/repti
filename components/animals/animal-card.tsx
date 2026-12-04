@@ -16,14 +16,36 @@ type Animal = {
   image: string;
 };
 
-export default function AnimalCard({ animal }: { animal: Animal }) {
+export default function AnimalCard({
+  animal,
+  tone = "dark",
+  returnTo,
+  onNavigate,
+}: {
+  animal: Animal;
+  tone?: "light" | "dark";
+  returnTo?: string;
+  onNavigate?: () => void;
+}) {
   const { locale } = useLocale();
   const translations = getTranslations(locale);
+  const isLight = tone === "light";
+  const secondaryTextClassName = isLight ? "text-muted" : "text-sage";
+  const metadataBorderClassName = isLight
+    ? "border-[#d7d7ca]"
+    : "border-forest-border";
+  const metadataTextClassName = isLight ? "text-stone" : "text-[#d7d9cc]";
+  const metadataLabelClassName = isLight ? "text-stone" : "text-sage-muted";
+  const animalPath = `/animal/${encodeURIComponent(animal.id)}/`;
+  const href = returnTo
+    ? `${animalPath}?${new URLSearchParams({ returnTo }).toString()}`
+    : animalPath;
 
   return (
     <Link
-      to={`/animal/${encodeURIComponent(animal.id)}/`}
-      className="group"
+      to={href}
+      onClick={onNavigate}
+      className={`group ${isLight ? "text-ink" : "text-ivory"}`}
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-[#293a2e]">
         {animal.featured && (
@@ -59,21 +81,21 @@ export default function AnimalCard({ animal }: { animal: Animal }) {
       <div className="pt-[17px] px-[2px]">
         <div className="flex items-baseline justify-between">
           <h3 className="m-0 font-display text-[25px] font-normal">{animal.name}</h3>
-          <span className="text-[12px] uppercase tracking-[0.1em] text-sage">{animal.sex}</span>
+          <span className={`text-[12px] uppercase tracking-[0.1em] ${secondaryTextClassName}`}>{animal.sex}</span>
         </div>
-        <p className="mt-[5px] text-[12px] italic tracking-[0.04em] text-sage">{animal.latin}</p>
-        <div className="mt-[17px] flex gap-[30px] border-t border-forest-border pt-3 text-[12px] text-[#d7d9cc]">
+        <p className={`mt-[5px] text-[12px] italic tracking-[0.04em] ${secondaryTextClassName}`}>{animal.latin}</p>
+        <div className={`mt-[17px] flex gap-[30px] border-t pt-3 text-[12px] ${metadataBorderClassName} ${metadataTextClassName}`}>
           <span className="flex flex-col gap-[5px]">
-            <small className="text-[12px] tracking-[0.16em] text-sage-muted">{translations.animal.morph}</small>
+            <small className={`text-[12px] tracking-[0.16em] ${metadataLabelClassName}`}>{translations.animal.morph}</small>
             {animal.morph}
           </span>
           <span className="flex flex-col gap-[5px]">
-            <small className="text-[12px] tracking-[0.16em] text-sage-muted">{translations.animal.weight}</small>
+            <small className={`text-[12px] tracking-[0.16em] ${metadataLabelClassName}`}>{translations.animal.weight}</small>
             {animal.weight}
           </span>
           {animal.price && (
             <span className="ml-auto flex flex-col gap-[5px] text-right">
-              <small className="text-[12px] tracking-[0.16em] text-sage-muted">{translations.animal.price}</small>
+              <small className={`text-[12px] tracking-[0.16em] ${metadataLabelClassName}`}>{translations.animal.price}</small>
               <strong className="font-medium text-gold">{animal.price}</strong>
             </span>
           )}

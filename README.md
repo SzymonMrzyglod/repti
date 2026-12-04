@@ -26,7 +26,8 @@ pnpm build
 ```
 
 The build fetches published content from Sanity's uncached API and renders the
-Polish homepage and each guide into HTML, including text, images and links.
+Polish homepage, the crested gecko and corn snake landing pages, and each guide
+into HTML, including text, images and links.
 The browser starts with the snapshot and fetches the latest content from Sanity;
 if the request fails, it keeps the snapshot and displays a warning. Without
 JavaScript, interactive controls such as filters, language selection and the
@@ -58,6 +59,21 @@ pnpm cms:deploy
 ```
 
 The CMS is available at [o-ty-gadzie-cms-v2.sanity.studio](https://o-ty-gadzie-cms-v2.sanity.studio/).
+
+In **Site settings**, use **Crested gecko page and home tile background** and
+**Corn snake page and home tile background** to select the photos used only
+behind those species pages and homepage tiles. These are separate from animal
+profile photos; leaving either field empty keeps that background plain.
+
+Use **Crested gecko landing page copy** and **Corn snake landing page copy**
+to edit each species page's Polish and English SEO title and description,
+headings, introduction, calls to action, collection and guide section text.
+Empty fields keep the existing translated site copy. After publishing CMS
+changes, rerun the GitHub Pages deployment workflow to update the prerendered
+HTML and SEO metadata.
+Keep the breeding approach focused on animal welfare and the breeder's values;
+use the guides section for practical care advice to avoid repeating the same
+message.
 
 In **Site settings → Hero image**, add Polish and English alt text describing
 the selected image. Without it, the image is treated as decorative. For images
