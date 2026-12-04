@@ -385,7 +385,7 @@ export default function SpeciesPage({
           id="species-guides"
           className={`bg-forest ${compactPageGutterClassName} pt-[120px] pb-[105px] text-ivory max-[700px]:py-20`}
         >
-          <div className="mx-auto max-w-[1240px]">
+          <div className="w-full">
             <Eyebrow>{copy.approachEyebrow}</Eyebrow>
             <div className="mt-9 grid grid-cols-[1fr_0.8fr] gap-[9vw] max-[700px]:grid-cols-1 max-[700px]:gap-7">
               <h2 className="m-0 max-w-[9em] text-balance text-[clamp(42px,5.5vw,74px)] leading-[0.96] tracking-[-0.055em]">
