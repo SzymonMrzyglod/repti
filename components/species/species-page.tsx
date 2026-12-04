@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import AnimalCard from "@/components/animals/animal-card";
 import { GuideCard, type Guide } from "@/components/guides/guide-pages";
@@ -90,15 +90,12 @@ function getSpeciesCopy(
     animalsLink: text(cmsCopy?.animalsLink, fallback.animalsLink),
     contactLink: text(cmsCopy?.contactLink, fallback.contactLink),
     approachEyebrow: text(cmsCopy?.approachEyebrow, fallback.approachEyebrow),
-    approachTitle: text(cmsCopy?.approachTitle, fallback.approachTitle),
     approachText: text(cmsCopy?.approachText, fallback.approachText),
     collectionEyebrow: text(cmsCopy?.collectionEyebrow, fallback.collectionEyebrow),
     collectionTitle: text(cmsCopy?.collectionTitle, fallback.collectionTitle),
     collectionText: text(cmsCopy?.collectionText, fallback.collectionText),
     noAnimals: text(cmsCopy?.noAnimals, fallback.noAnimals),
-    guidesEyebrow: text(cmsCopy?.guidesEyebrow, fallback.guidesEyebrow),
     guidesTitle: text(cmsCopy?.guidesTitle, fallback.guidesTitle),
-    guidesText: text(cmsCopy?.guidesText, fallback.guidesText),
     noGuides: text(cmsCopy?.noGuides, fallback.noGuides),
     viewAllGuides: text(cmsCopy?.viewAllGuides, fallback.viewAllGuides),
   };
@@ -243,7 +240,7 @@ export default function SpeciesPage({
       <main className="overflow-x-clip">
         <section
           id="start"
-          className="relative flex min-h-[min(760px,100svh)] flex-col justify-center overflow-hidden bg-forest px-[5.5vw] pt-[150px] pb-[60px] text-ivory max-[700px]:px-[6vw] max-[700px]:pt-[110px] max-[700px]:pb-[48px]"
+          className="species-hero relative flex min-h-[min(760px,100svh)] flex-col justify-center overflow-hidden bg-forest px-[5.5vw] pt-[150px] pb-[60px] text-ivory max-[700px]:px-[6vw] max-[700px]:pt-[110px] max-[700px]:pb-[48px]"
         >
           {heroImage && (
             <img
@@ -270,7 +267,7 @@ export default function SpeciesPage({
             brandName={settings?.brandName}
             logoUrl={settings?.logoUrl}
           />
-          <div className="relative z-[1] mx-auto w-full max-w-[1240px]">
+          <div className="species-hero__content relative z-[1] mx-auto w-full max-w-[1240px]">
             <nav aria-label={locale === "pl" ? "Okruszki nawigacyjne" : "Breadcrumb"}>
               <Link
                 to="/"
@@ -285,17 +282,29 @@ export default function SpeciesPage({
                 {sentenceCaseLabel(copy.eyebrow)}
               </span>
             </nav>
-            <div className="mt-[58px] max-w-[820px] max-[700px]:mt-[42px]">
+            <div className="species-hero__copy mt-[58px] max-w-[820px] max-[700px]:mt-[42px]">
               <Eyebrow>{copy.eyebrow}</Eyebrow>
-              <h1 className="mt-7 mb-7 text-balance text-[clamp(54px,8vw,112px)] leading-[0.9] tracking-[-0.065em]">
+              <h1 className="species-hero__title mt-7 mb-7 text-balance text-[clamp(54px,8vw,112px)] leading-[0.9] tracking-[-0.065em]">
                 {copy.title}
               </h1>
-              <p className="max-w-[650px] text-[16px] leading-[1.75] text-[#d0cec3]">
+              <p className="species-hero__intro max-w-[650px] text-[16px] leading-[1.75] text-[#d0cec3]">
                 {copy.introduction}
               </p>
-              <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-5">
+              <div className="species-hero__actions mt-9 flex flex-wrap items-center gap-x-7 gap-y-5 max-[700px]:mt-12">
                 <a href="#species-animals" className={outlineButtonClassName}>
                   {copy.animalsLink} <ArrowRight size={16} />
+                </a>
+                <a
+                  href="#species-animals"
+                  aria-label={getTranslations(locale).home.scrollToDiscover}
+                  className="inline-flex text-ivory/35 transition-colors duration-300 hover:text-gold min-[701px]:hidden motion-reduce:transition-none"
+                >
+                  <ArrowDown
+                    size={18}
+                    strokeWidth={1.5}
+                    className="motion-safe:animate-bounce"
+                    aria-hidden="true"
+                  />
                 </a>
                 <button
                   type="button"
@@ -305,6 +314,22 @@ export default function SpeciesPage({
                 >
                   {copy.contactLink} <ArrowUpRight size={15} />
                 </button>
+                <a
+                  href="#species-animals"
+                  aria-label={getTranslations(locale).home.scrollToDiscover}
+                  className="group relative ml-auto hidden items-center text-ivory/35 drop-shadow-[0_1px_5px_rgba(0,0,0,0.8)] transition-colors duration-300 hover:text-gold motion-reduce:transition-none min-[701px]:inline-flex"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-full left-1/2 mb-1 h-5 w-px bg-gradient-to-b from-transparent to-current"
+                  />
+                  <ArrowDown
+                    size={18}
+                    strokeWidth={1.5}
+                    className="motion-safe:animate-bounce"
+                    aria-hidden="true"
+                  />
+                </a>
               </div>
             </div>
           </div>
@@ -371,7 +396,7 @@ export default function SpeciesPage({
             <Eyebrow>{copy.approachEyebrow}</Eyebrow>
             <div className="mt-9 grid grid-cols-[1fr_0.8fr] gap-[9vw] max-[700px]:grid-cols-1 max-[700px]:gap-7">
               <h2 className="m-0 max-w-[9em] text-balance text-[clamp(42px,5.5vw,74px)] leading-[0.96] tracking-[-0.055em]">
-                {copy.approachTitle}
+                {copy.guidesTitle}
               </h2>
               <div className="pt-2 text-[15px] leading-[1.8] text-[#a7afa0]">
                 <p>{copy.approachText}</p>
@@ -381,14 +406,7 @@ export default function SpeciesPage({
               </div>
             </div>
 
-            <div className="mt-[72px] border-t border-forest-border pt-[50px] max-[700px]:mt-12 max-[700px]:pt-8">
-              <Eyebrow>{copy.guidesEyebrow}</Eyebrow>
-              <h3 className="mt-7 mb-5 max-w-[9em] text-[clamp(34px,4.5vw,58px)] leading-[0.96] tracking-[-0.055em]">
-                {copy.guidesTitle}
-              </h3>
-              <p className="max-w-[570px] text-[15px] leading-[1.8] text-[#a7afa0]">
-                {copy.guidesText}
-              </p>
+            <div className="mt-[72px] max-[700px]:mt-12">
               {guidesRefreshFailed && (
                 <p role="alert" className="mt-8 text-[14px] text-[#d0cec3]">
                   {copy.guidesRefreshWarning}

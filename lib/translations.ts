@@ -81,7 +81,6 @@ const translations = {
         animalsLink: "Zobacz nasze gekony",
         contactLink: "Zapytaj o hodowlę",
         approachEyebrow: "Odpowiedzialna hodowla",
-        approachTitle: "Dobrostan jest najważniejszy na każdym etapie.",
         approachText:
           "W hodowli gekonów orzęsionych najważniejsze są potrzeby gatunku i dobro każdego osobnika. Udostępniamy profile naszych gekonów, a przed podjęciem decyzji zapraszamy do rozmowy o ich pochodzeniu i wymaganiach.",
         collectionEyebrow: "Nasze gekony",
@@ -94,10 +93,7 @@ const translations = {
         loadingAnimals: "Wczytujemy profile gekonów…",
         noAnimals:
           "Nie ma teraz profili gekonów orzęsionych w aktualnej kolekcji. Skontaktuj się z nami, jeśli chcesz uzyskać więcej informacji.",
-        guidesEyebrow: "Poradniki gatunkowe",
         guidesTitle: "Poradniki o gekonie orzęsionym.",
-        guidesText:
-          "Praktyczne wskazówki dotyczące terrarium, żywienia i codziennej opieki nad gekonem orzęsionym.",
         loadingGuides: "Wczytujemy poradniki dla gekonów…",
         guidesRefreshWarning: "Nie udało się odświeżyć poradników. Wyświetlamy ostatnio opublikowane informacje.",
         guidesLoadError: "Nie udało się wczytać poradników. Spróbuj ponownie później.",
@@ -115,7 +111,6 @@ const translations = {
         animalsLink: "Zobacz nasze węże",
         contactLink: "Zapytaj o hodowlę",
         approachEyebrow: "Odpowiedzialna hodowla",
-        approachTitle: "Odpowiedzialna hodowla zaczyna się od potrzeb węża.",
         approachText:
           "W hodowli węży zbożowych kierujemy się potrzebami gatunku i dobrem każdego osobnika. Udostępniamy profile naszych węży, a przed podjęciem decyzji zapraszamy do rozmowy o ich pochodzeniu i wymaganiach.",
         collectionEyebrow: "Nasze węże",
@@ -128,10 +123,7 @@ const translations = {
         loadingAnimals: "Wczytujemy profile węży…",
         noAnimals:
           "Nie ma teraz profili węży zbożowych w aktualnej kolekcji. Skontaktuj się z nami, jeśli chcesz uzyskać więcej informacji.",
-        guidesEyebrow: "Poradniki gatunkowe",
         guidesTitle: "Poradniki o wężu zbożowym.",
-        guidesText:
-          "Praktyczne wskazówki dotyczące terrarium, żywienia i codziennej opieki nad wężem zbożowym.",
         loadingGuides: "Wczytujemy poradniki dla węży…",
         guidesRefreshWarning: "Nie udało się odświeżyć poradników. Wyświetlamy ostatnio opublikowane informacje.",
         guidesLoadError: "Nie udało się wczytać poradników. Spróbuj ponownie później.",
@@ -311,7 +303,6 @@ const translations = {
         animalsLink: "Explore our geckos",
         contactLink: "Ask about our breeding",
         approachEyebrow: "Thoughtful breeding",
-        approachTitle: "Animal welfare comes first at every stage.",
         approachText:
           "Our crested gecko breeding focuses on the needs of the species and the welfare of every animal. Explore our gecko profiles, and contact us to discuss their background and care requirements before making a decision.",
         collectionEyebrow: "Our geckos",
@@ -324,10 +315,7 @@ const translations = {
         loadingAnimals: "Loading gecko profiles…",
         noAnimals:
           "There are no crested gecko profiles in the current collection. Contact us if you would like more information.",
-        guidesEyebrow: "Species care guides",
         guidesTitle: "Crested gecko care guides.",
-        guidesText:
-          "Practical advice on enclosures, feeding and everyday crested gecko care.",
         loadingGuides: "Loading crested gecko guides…",
         guidesRefreshWarning: "Guides could not be refreshed. Showing the most recently published information.",
         guidesLoadError: "Guides could not be loaded. Please try again later.",
@@ -345,7 +333,6 @@ const translations = {
         animalsLink: "Explore our snakes",
         contactLink: "Ask about our breeding",
         approachEyebrow: "Thoughtful breeding",
-        approachTitle: "Responsible breeding starts with the snake's needs.",
         approachText:
           "Our corn snake breeding focuses on the needs of the species and the welfare of every animal. Explore our snake profiles, and contact us to discuss their background and care requirements before making a decision.",
         collectionEyebrow: "Our snakes",
@@ -358,10 +345,7 @@ const translations = {
         loadingAnimals: "Loading snake profiles…",
         noAnimals:
           "There are no corn snake profiles in the current collection. Contact us if you would like more information.",
-        guidesEyebrow: "Species care guides",
         guidesTitle: "Corn snake care guides.",
-        guidesText:
-          "Practical advice on enclosures, feeding and everyday corn snake care.",
         loadingGuides: "Loading corn snake guides…",
         guidesRefreshWarning: "Guides could not be refreshed. Showing the most recently published information.",
         guidesLoadError: "Guides could not be loaded. Please try again later.",

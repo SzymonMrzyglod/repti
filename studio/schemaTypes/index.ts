@@ -68,11 +68,6 @@ const speciesLandingPageContent = defineType({
       type: "localizedString",
     }),
     defineField({
-      name: "approachTitle",
-      title: "Breeding approach heading",
-      type: "localizedString",
-    }),
-    defineField({
       name: "approachText",
       title: "Breeding approach text",
       type: "localizedText",
@@ -100,21 +95,9 @@ const speciesLandingPageContent = defineType({
       type: "localizedText",
     }),
     defineField({
-      name: "guidesEyebrow",
-      title: "Guides eyebrow",
-      type: "localizedString",
-    }),
-    defineField({
       name: "guidesTitle",
       title: "Guides heading",
       type: "localizedString",
-    }),
-    defineField({
-      name: "guidesText",
-      title: "Guides introduction",
-      type: "localizedText",
-      description:
-        "Briefly introduce the practical species guides; avoid repeating the breeding approach text.",
     }),
     defineField({
       name: "noGuides",
