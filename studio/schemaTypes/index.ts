@@ -381,46 +381,42 @@ const siteSettings = defineType({
   name: "siteSettings",
   title: "Site settings",
   type: "document",
+  groups: [
+    { name: "home", title: "Strona główna", default: true },
+    { name: "geckos", title: "Gekony orzęsione" },
+    { name: "cornSnakes", title: "Węże zbożowe" },
+  ],
   fields: [
-    defineField({ name: "brandName", title: "Brand name", type: "string" }),
-    defineField({ name: "logo", title: "Logo", type: "image" }),
     defineField({
-      name: "navigation",
-      title: "Navigation",
-      type: "array",
-      of: [
-        {
-          type: "object",
-          fields: [
-            defineField({ name: "href", title: "Link", type: "string" }),
-            defineField({
-              name: "label",
-              title: "Label",
-              type: "localizedString",
-            }),
-          ],
-        },
-      ],
+      name: "brandName",
+      title: "Brand name",
+      type: "string",
+      group: "home",
     }),
+    defineField({ name: "logo", title: "Logo", type: "image", group: "home" }),
     defineField({
       name: "heroEyebrow",
       title: "Hero eyebrow",
       type: "localizedString",
+      group: "home",
     }),
     defineField({
       name: "heroTitle",
       title: "Hero title",
       type: "localizedString",
+      group: "home",
     }),
     defineField({
       name: "heroText",
       title: "Hero text",
       type: "localizedText",
+      group: "home",
     }),
     defineField({
       name: "heroImage",
       title: "Hero image",
       type: "image",
+      group: "home",
       fields: [
         defineField({
           name: "alt",
@@ -439,6 +435,7 @@ const siteSettings = defineType({
       name: "geckoLandingImage",
       title: "Crested gecko page and home tile background",
       type: "image",
+      group: "geckos",
       description:
         "Used only as the background image on the crested gecko landing page and its homepage tile. Leave empty to use the plain background.",
     }),
@@ -446,6 +443,7 @@ const siteSettings = defineType({
       name: "cornSnakeLandingImage",
       title: "Corn snake page and home tile background",
       type: "image",
+      group: "cornSnakes",
       description:
         "Used only as the background image on the corn snake landing page and its homepage tile. Leave empty to use the plain background.",
     }),
@@ -453,99 +451,91 @@ const siteSettings = defineType({
       name: "geckoLandingPage",
       title: "Crested gecko landing page copy",
       type: "speciesLandingPageContent",
+      group: "geckos",
     }),
     defineField({
       name: "cornSnakeLandingPage",
       title: "Corn snake landing page copy",
       type: "speciesLandingPageContent",
+      group: "cornSnakes",
     }),
     defineField({
       name: "historyEyebrow",
       title: "History eyebrow",
       type: "localizedString",
+      group: "home",
     }),
     defineField({
       name: "historyTitle",
       title: "History title",
       type: "localizedString",
+      group: "home",
     }),
     defineField({
       name: "historyLead",
       title: "History lead",
       type: "localizedText",
+      group: "home",
     }),
     defineField({
       name: "historyText",
       title: "History text",
       type: "localizedText",
-    }),
-    defineField({
-      name: "stats",
-      title: "Statistics",
-      type: "array",
-      of: [
-        {
-          type: "object",
-          fields: [
-            defineField({ name: "value", title: "Value", type: "string" }),
-            defineField({
-              name: "label",
-              title: "Label",
-              type: "localizedString",
-            }),
-          ],
-        },
-      ],
+      group: "home",
     }),
     defineField({
       name: "collectionEyebrow",
       title: "Collection eyebrow",
       type: "localizedString",
+      group: "home",
     }),
     defineField({
       name: "collectionTitle",
       title: "Collection title",
       type: "localizedString",
+      group: "home",
     }),
     defineField({
       name: "collectionNote",
       title: "Collection note",
       type: "localizedText",
+      group: "home",
     }),
     defineField({
       name: "careEyebrow",
       title: "Care eyebrow",
       type: "localizedString",
+      group: "home",
     }),
     defineField({
       name: "careTitle",
       title: "Care title",
       type: "localizedString",
+      group: "home",
     }),
     defineField({
       name: "careText",
       title: "Care text",
       type: "localizedText",
+      group: "home",
     }),
     defineField({
       name: "careImage",
       title: "Care section image",
       type: "image",
-    }),
-    defineField({
-      name: "footerText",
-      title: "Footer text",
-      type: "localizedText",
+      group: "home",
     }),
     defineField({
       name: "seoTitle",
       title: "SEO title",
       type: "localizedString",
+      group: "home",
     }),
     defineField({
       name: "seoDescription",
       title: "SEO description",
       type: "localizedText",
+      group: "home",
     }),
   ],
 });

@@ -60,10 +60,11 @@ pnpm cms:deploy
 
 The CMS is available at [o-ty-gadzie-cms-v2.sanity.studio](https://o-ty-gadzie-cms-v2.sanity.studio/).
 
-In **Site settings**, use **Crested gecko page and home tile background** and
-**Corn snake page and home tile background** to select the photos used only
-behind those species pages and homepage tiles. These are separate from animal
-profile photos; leaving either field empty keeps that background plain.
+In **Site settings**, edit the **Strona główna**, **Gekony orzęsione**, and
+**Węże zbożowe** tabs separately. The species tabs contain the page copy and
+the background image used on that species page and its homepage tile. These
+images are separate from animal profile photos; leaving either field empty
+keeps that background plain.
 
 Use **Crested gecko landing page copy** and **Corn snake landing page copy**
 to edit each species page's Polish and English SEO title and description,
