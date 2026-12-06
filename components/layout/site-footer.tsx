@@ -46,13 +46,6 @@ export default function SiteFooter({ logoUrl }: { logoUrl?: string }) {
             <Mail size={16} /> o.ty.gadzie@gmail.com
           </a>
           <a
-            href="https://www.instagram.com/o.ty.gadzie/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Camera size={16} /> Instagram
-          </a>
-          <a
             href="https://www.facebook.com/profile.php?id=61596249982202"
             target="_blank"
             rel="noopener noreferrer"
@@ -87,6 +80,34 @@ export default function SiteFooter({ logoUrl }: { logoUrl?: string }) {
               />
             </svg>{" "}
             TikTok
+          </a>
+          <a
+            href="https://www.instagram.com/o.ty.gadzie/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Camera size={16} /> Instagram
+          </a>
+          <a
+            href="https://www.youtube.com/@OtyGadzie"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg
+              className="block h-4 w-4 flex-[0_0_16px]"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <rect x="2" y="5" width="20" height="14" rx="4" />
+              <path d="m10 9 5 3-5 3z" />
+            </svg>{" "}
+            YouTube
           </a>
         </div>
       </div>
